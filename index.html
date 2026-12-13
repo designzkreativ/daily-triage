@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Capture &amp; Triage — PARA &amp; IST Cloud Sync</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Safe-area & base typography safeguards */
+    :root {
+      color-scheme: light dark;
+    }
+
+    body {
+      padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Prevent oversized SVG flash before Tailwind utility styles apply */
+    svg {
+      flex-shrink: 0;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* Mobile-First Responsive Layout (<640px) */
+    @media (max-width: 639px) {
+      input[type="text"],
+      input[type="search"],
+      input[type="date"],
+      select {
+        font-size: 16px !important;
+      }
+
+      .header-toolbar-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .header-toolbar-grid > button,
+      .header-toolbar-grid > label {
+        width: 100%;
+        min-height: 42px;
+        justify-content: center;
+      }
+
+      .header-theme-btn {
+        grid-column: 1 / -1;
+      }
+
+      .cloud-sync-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+      }
+
+      .cloud-sync-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+
+      .cloud-sync-actions > button {
+        width: 100%;
+        min-height: 40px;
+        justify-content: center;
+      }
+
+      .capture-form-grid {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .capture-controls-row {
+        display: grid !important;
+        grid-template-columns: 1fr auto;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .capture-controls-row select,
+      .capture-controls-row button {
+        min-height: 44px;
+      }
+
+      .task-row-grid {
+        display: grid !important;
+        grid-template-columns: 24px 1fr auto;
+        align-items: start;
+        gap: 0.5rem 0.625rem;
+      }
+
+      .task-bucket-wrap {
+        grid-column: 2 / 4;
+      }
+
+      .task-bucket-wrap select {
+        width: 100%;
+        min-height: 38px;
+      }
+
+      #toast-banner {
+        left: 1rem;
+        right: 1rem;
+        max-width: none;
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 selection:bg-amber-200 selection:text-stone-950">
+
+  <!-- Main App Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+
+    <!-- Cloud Sync & Account Bar -->
+    <div id="cloud-sync-bar" class="cloud-sync-bar mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 shadow-2xs">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sync-status-text">Initializing Cloud Sync...</span>
+        </span>
+        <span id="user-profile-label" class="font-mono text-xs text-stone-600 dark:text-zinc-400 break-all">
+          Local cache ready • Sign in with Google to sync across devices
+        </span>
+        <button id="btn-copy-uid" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-mono text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-700 transition cursor-pointer">
+          <svg width="12" height="12" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy UID</span>
+        </button>
+      </div>
+
+      <div class="cloud-sync-actions flex items-center gap-2 shrink-0">
+        <button id="btn-google-signin" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition cursor-pointer">
+          <svg width="14" height="14" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
+          </svg>
+          <span id="google-signin-label">Link Google Account</span>
+        </button>
+        <button id="btn-signout" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-700 transition cursor-pointer">
+          <svg width="14" height="14" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Daily Capture &amp; Triage</h1>
+          <span id="live-date-ist" class="font-mono text-xs px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+            IST Sync Ready
+          </span>
+          <span id="digest-countdown" class="font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+            11:00 PM IST Sync
+          </span>
+          <span id="backup-reminder-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+            Backup: Checking...
+          </span>
+        </div>
+        <p class="mt-1 text-xs sm:text-sm text-stone-600 dark:text-zinc-400">
+          Zero-friction capture → Top 3 non-negotiables → PARA project handoff.
+        </p>
+      </div>
+
+      <!-- Toolbar Buttons -->
+      <div class="header-toolbar-grid flex flex-wrap items-center gap-2">
+        <button id="btn-theme" type="button" class="header-theme-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          <svg id="icon-sun" width="16" height="16" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" class="w-4 h-4 block dark:hidden text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+
+        <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export JSON</span>
+        </button>
+
+        <label for="input-import-json" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Import JSON</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="btn-export-handoff" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-stone-950 transition cursor-pointer">
+          <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+          <span>PARA Handoff</span>
+        </button>
+
+        <button id="btn-clear-done" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Clear Done</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- IST Date Switcher & Cross-Date Archive Search -->
+    <section class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Date Switcher -->
+      <div class="lg:col-span-6 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-2.5 shadow-2xs">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev-date" type="button" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition cursor-pointer">
+            &lsaquo; Prev
+          </button>
+          <input id="date-picker" type="date" aria-label="Select IST Date" class="font-mono text-xs font-semibold bg-stone-100 dark:bg-zinc-800 text-stone-800 dark:text-zinc-200 rounded-xl px-3 py-2 border border-transparent focus:border-stone-400 dark:focus:border-zinc-600 focus:outline-none cursor-pointer" />
+          <button id="btn-next-date" type="button" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition cursor-pointer">
+            Next &rsaquo;
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="date-view-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300">
+            Today (IST)
+          </span>
+          <button id="btn-today-date" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-stone-950 transition cursor-pointer">
+            Today
+          </button>
+        </div>
+      </div>
+
+      <!-- Cross-Date Archive Search -->
+      <div class="lg:col-span-6 relative bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-2.5 shadow-2xs flex items-center gap-2">
+        <svg width="16" height="16" class="w-4 h-4 text-stone-400 dark:text-zinc-500 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="archive-search-input" type="search" placeholder="Search across all saved IST dates..." class="w-full py-1.5 bg-transparent text-xs sm:text-sm placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none" />
+        <button id="btn-clear-search" type="button" class="hidden text-xs font-mono px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 hover:bg-stone-200 dark:hover:bg-zinc-700 transition cursor-pointer">
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <!-- Cross-Date Search Results Panel -->
+    <section id="archive-search-panel" class="hidden mt-3 bg-white dark:bg-zinc-900 border border-amber-400/60 dark:border-amber-500/40 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+        <span id="archive-search-count" class="font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">0 matching tasks across archive</span>
+        <span class="text-xs text-stone-500 dark:text-zinc-400">Click Jump to open that IST date</span>
+      </div>
+      <ul id="archive-search-results" class="mt-3 space-y-2 max-h-64 overflow-y-auto"></ul>
+    </section>
+
+    <!-- Daily Progress Bar -->
+    <section class="mt-4 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+      <div class="flex items-center justify-between text-xs font-medium mb-2">
+        <span class="text-stone-600 dark:text-zinc-400">Daily Triage &amp; Execution Progress</span>
+        <span id="progress-label" class="font-mono text-stone-800 dark:text-zinc-200">0 / 0 completed (0%)</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-stone-100 dark:bg-zinc-800 overflow-hidden">
+        <div id="progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Zero-Friction Capture Bar -->
+    <section class="mt-4 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-3 sm:p-4 shadow-2xs">
+      <form id="capture-form" class="capture-form-grid flex items-center gap-2.5">
+        <div class="relative flex-1 flex items-center">
+          <span class="hidden sm:inline-flex items-center justify-center font-mono text-xs px-2 py-0.5 mr-2.5 rounded-md bg-stone-100 dark:bg-zinc-800 text-stone-500 dark:text-zinc-400 border border-stone-200 dark:border-zinc-700">
+            /
+          </span>
+          <input
+            id="capture-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Action verb + object (e.g., Verify XIM fee receipt, Test Rourkela --logo flag)..."
+            class="w-full py-2 bg-transparent text-sm sm:text-base placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none"
+          />
+        </div>
+        <div class="capture-controls-row flex items-center gap-2 shrink-0">
+          <select id="capture-bucket" aria-label="Target bucket" class="font-mono text-xs bg-stone-100 dark:bg-zinc-800 text-stone-800 dark:text-zinc-200 rounded-xl px-3 py-2.5 border border-stone-200 dark:border-zinc-700 focus:outline-none cursor-pointer">
+            <option value="inbox">Capture Inbox</option>
+            <option value="top3">Top 3 Non-Negotiables</option>
+            <option value="quick">Quick Batch (&lt;10m)</option>
+            <option value="youtube">YouTube (handoff-youtube)</option>
+            <option value="wordpress">WordPress (handoff-wordpress)</option>
+            <option value="mba">MBA 2027 (handoff-mba)</option>
+            <option value="personal">Personal / Errands</option>
+          </select>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition cursor-pointer">
+            <svg width="16" height="16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Task</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Primary Board Grid: Top 3 Non-Negotiables + Capture Inbox -->
+    <main class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Column: Top 3 Non-Negotiables (5 cols) -->
+      <section class="lg:col-span-5 bg-white dark:bg-zinc-900 border-2 border-amber-400/70 dark:border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-zinc-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <h2 class="text-sm sm:text-base font-bold tracking-tight">Top 3 Non-Negotiables</h2>
+          </div>
+          <span id="top3-counter" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+            0 / 3 active
+          </span>
+        </div>
+        <p class="mt-2 text-xs text-stone-500 dark:text-zinc-400">
+          Hard-capped at 3 active items to prevent list paralysis. Finish or demote one before adding a 4th.
+        </p>
+        <ul id="list-top3" class="mt-3 space-y-2.5 flex-1"></ul>
+      </section>
+
+      <!-- Right Column: Capture Inbox & Quick Batch (7 cols) -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Capture Inbox -->
+        <section class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              <h2 class="text-sm sm:text-base font-bold tracking-tight">Capture Inbox</h2>
+            </div>
+            <span id="count-inbox" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <p class="mt-2 text-xs text-stone-500 dark:text-zinc-400">
+            Brain-dump parking lot. Route items into Top 3, Quick Batch, or PARA handoff docs during morning triage.
+          </p>
+          <ul id="list-inbox" class="mt-3 space-y-2"></ul>
+        </section>
+
+        <!-- Quick Batch (<10m) -->
+        <section class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h2 class="text-sm sm:text-base font-bold tracking-tight">Quick Batch (&lt;10m)</h2>
+            </div>
+            <span id="count-quick" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <p class="mt-2 text-xs text-stone-500 dark:text-zinc-400">
+            2-minute replies, receipt checks, and quick tweaks to knock out in one 30-minute sprint.
+          </p>
+          <ul id="list-quick" class="mt-3 space-y-2"></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- PARA Project Routing Grid -->
+    <section class="mt-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+          PARA Project Handoff Buckets
+        </h2>
+        <span class="text-xs text-stone-500 dark:text-zinc-400">Synced to handoff-* docs at 11:00 PM IST</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- YouTube -->
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <h3 class="text-sm font-bold">YouTube <span class="font-mono text-xs font-normal text-stone-500 dark:text-zinc-400">(handoff-youtube)</span></h3>
+            </div>
+            <span id="count-youtube" class="font-mono text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <ul id="list-youtube" class="mt-3 space-y-2"></ul>
+        </div>
+
+        <!-- WordPress -->
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <h3 class="text-sm font-bold">WordPress <span class="font-mono text-xs font-normal text-stone-500 dark:text-zinc-400">(handoff-wordpress)</span></h3>
+            </div>
+            <span id="count-wordpress" class="font-mono text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <ul id="list-wordpress" class="mt-3 space-y-2"></ul>
+        </div>
+
+        <!-- MBA 2027 -->
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+              <h3 class="text-sm font-bold">MBA 2027 <span class="font-mono text-xs font-normal text-stone-500 dark:text-zinc-400">(handoff-mba)</span></h3>
+            </div>
+            <span id="count-mba" class="font-mono text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <ul id="list-mba" class="mt-3 space-y-2"></ul>
+        </div>
+
+        <!-- Personal / Errands -->
+        <div class="bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 shadow-2xs">
+          <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+              <h3 class="text-sm font-bold">Personal / Errands</h3>
+            </div>
+            <span id="count-personal" class="font-mono text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300">0</span>
+          </div>
+          <ul id="list-personal" class="mt-3 space-y-2"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11:00 PM IST Daily Sync Ritual Checklist -->
+    <section class="mt-5 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-zinc-800">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold tracking-tight">11:00 PM IST Daily Digest &amp; Sync Ritual</h2>
+          <p class="text-xs text-stone-500 dark:text-zinc-400">Close out open loops before midnight so tomorrow starts clean.</p>
+        </div>
+        <span id="ritual-progress" class="font-mono text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+          0 / 4 completed
+        </span>
+      </div>
+      <ul id="ritual-list" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5"></ul>
+    </section>
+
+  </div>
+
+  <!-- Non-Blocking Toast Banner -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-200"></div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // Exact Firebase Configuration (daily-triage-sync)
+    const firebaseConfig = {
+      apiKey: "AIzaSyC5Tsi7i0c6JiFYKDen9VLhIcYprvY9lMA",
+      authDomain: "daily-triage-sync.firebaseapp.com",
+      projectId: "daily-triage-sync",
+      storageBucket: "daily-triage-sync.firebasestorage.app",
+      messagingSenderId: "810328620201",
+      appId: "1:810328620201:web:f90a699d4513ddcb21bdb8"
+    };
+
+    const STORAGE_KEY = 'daily_triage_archive_v2';
+    const THEME_KEY = 'daily_triage_theme_v1';
+    const APP_ID = 'daily-triage';
+
+    const BUCKETS = [
+      { id: 'top3', label: 'Top 3 Non-Negotiables', short: 'Top 3' },
+      { id: 'inbox', label: 'Capture Inbox', short: 'Inbox' },
+      { id: 'quick', label: 'Quick Batch (<10m)', short: 'Quick <10m' },
+      { id: 'youtube', label: 'YouTube (handoff-youtube)', short: 'YouTube' },
+      { id: 'wordpress', label: 'WordPress (handoff-wordpress)', short: 'WordPress' },
+      { id: 'mba', label: 'MBA 2027 (handoff-mba)', short: 'MBA 2027' },
+      { id: 'personal', label: 'Personal / Errands', short: 'Personal' },
+    ];
+
+    const RITUAL_ITEMS = [
+      { id: 'keep_sync', label: 'Sync active Keep notes (Dec 2026 expenses, December Grocery List, Application 2027, Funds 2026-27)' },
+      { id: 'handoff_docs', label: 'Copy & paste PARA Handoff into handoff-youtube, handoff-wordpress & handoff-mba' },
+      { id: 'master_map', label: 'Update Second Brain — Master Map & Index if project priorities shifted' },
+      { id: 'weekly_backup', label: 'Export JSON archive backup to Google Drive (Sundays / 7-day cycle)' },
+    ];
+
+    // IST Date Utilities (Asia/Kolkata)
+    function getTodayIST() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date());
+      const y = parts.find((p) => p.type === 'year').value;
+      const m = parts.find((p) => p.type === 'month').value;
+      const d = parts.find((p) => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function daysBetween(dateA, dateB) {
+      if (!dateA || !dateB) return 999;
+      const [y1, m1, d1] = dateA.split('-').map(Number);
+      const [y2, m2, d2] = dateB.split('-').map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.floor((t2 - t1) / 86400000);
+    }
+
+    function generateId() {
+      return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // State
+    let selectedDate = getTodayIST();
+    let archiveState = loadLocalArchive();
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let isApplyingRemote = false;
+    let mergedUid = null;
+    let toastTimer = null;
+
+    function createEmptyDay() {
+      return {
+        tasks: [],
+        rituals: {},
+        updatedAt: Date.now(),
+      };
+    }
+
+    function loadLocalArchive() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.days) {
+            return {
+              schemaVersion: 2,
+              days: parsed.days || {},
+              lastBackupDate: parsed.lastBackupDate || null,
+              updatedAt: parsed.updatedAt || Date.now(),
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('Could not read local archive:', err);
+      }
+      return {
+        schemaVersion: 2,
+        days: {},
+        lastBackupDate: null,
+        updatedAt: Date.now(),
+      };
+    }
+
+    function saveLocalArchiveOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(archiveState));
+      } catch (err) {
+        console.warn('LocalStorage write failed:', err);
+      }
+    }
+
+    function ensureDayRecord(dateStr) {
+      if (!archiveState.days[dateStr]) {
+        archiveState.days[dateStr] = createEmptyDay();
+      }
+      if (!Array.isArray(archiveState.days[dateStr].tasks)) {
+        archiveState.days[dateStr].tasks = [];
+      }
+      if (!archiveState.days[dateStr].rituals || typeof archiveState.days[dateStr].rituals !== 'object') {
+        archiveState.days[dateStr].rituals = {};
+      }
+      return archiveState.days[dateStr];
+    }
+
+    // Automatic rollover of unfinished tasks from the most recent active day into Today (IST)
+    function performAutoRolloverIfNeeded() {
+      const today = getTodayIST();
+      const todayRec = ensureDayRecord(today);
+
+      // Find the latest prior date with at least one task
+      const priorDates = Object.keys(archiveState.days)
+        .filter((d) => d < today && Array.isArray(archiveState.days[d]?.tasks) && archiveState.days[d].tasks.length > 0)
+        .sort();
+
+      if (priorDates.length === 0) return false;
+
+      const latestPriorDate = priorDates[priorDates.length - 1];
+      const priorTasks = archiveState.days[latestPriorDate].tasks || [];
+      const unfinished = priorTasks.filter((t) => !t.done);
+      if (unfinished.length === 0) return false;
+
+      const existingIds = new Set(todayRec.tasks.map((t) => t.originId || t.id));
+      let activeTop3Count = todayRec.tasks.filter((t) => t.bucket === 'top3' && !t.done).length;
+      let addedCount = 0;
+
+      unfinished.forEach((task) => {
+        const key = task.originId || task.id;
+        if (existingIds.has(key)) return;
+
+        let targetBucket = task.bucket || 'inbox';
+        if (targetBucket === 'top3') {
+          if (activeTop3Count < 3) {
+            activeTop3Count++;
+          } else {
+            targetBucket = 'inbox';
+          }
+        }
+
+        todayRec.tasks.push({
+          id: generateId(),
+          originId: key,
+          text: task.text,
+          bucket: targetBucket,
+          done: false,
+          createdAt: task.createdAt || Date.now(),
+          rolloverCount: (task.rolloverCount || 0) + 1,
+          rolledFrom: task.rolledFrom || latestPriorDate,
+        });
+        existingIds.add(key);
+        addedCount++;
+      });
+
+      if (addedCount > 0) {
+        todayRec.updatedAt = Date.now();
+        return true;
+      }
+      return false;
+    }
+
+    // Toast notification helper (never uses alert/confirm)
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      banner.textContent = message;
+      banner.className = 'fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-200';
+
+      if (type === 'warn') {
+        banner.classList.add('bg-amber-50', 'text-amber-950', 'border-amber-300', 'dark:bg-amber-950', 'dark:text-amber-100', 'dark:border-amber-700');
+      } else if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'text-emerald-950', 'border-emerald-300', 'dark:bg-emerald-950', 'dark:text-emerald-100', 'dark:border-emerald-700');
+      } else {
+        banner.classList.add('bg-stone-900', 'text-white', 'border-stone-700', 'dark:bg-zinc-100', 'dark:text-zinc-900', 'dark:border-zinc-300');
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Could not copy to clipboard.', 'warn');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Cloud Sync Status Pill
+    function setSyncStatus(mode, statusText, profileText = null) {
+      const pill = document.getElementById('sync-status-pill');
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-text');
+      const profileLabel = document.getElementById('user-profile-label');
+
+      label.textContent = statusText;
+      if (profileText !== null) {
+        profileLabel.textContent = profileText;
+      }
+
+      pill.className = 'inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full';
+      dot.className = 'w-2 h-2 rounded-full';
+
+      if (mode === 'synced') {
+        pill.classList.add('bg-emerald-100', 'text-emerald-900', 'dark:bg-emerald-500/15', 'dark:text-emerald-300');
+        dot.classList.add('bg-emerald-500');
+      } else if (mode === 'syncing') {
+        pill.classList.add('bg-sky-100', 'text-sky-900', 'dark:bg-sky-500/15', 'dark:text-sky-300');
+        dot.classList.add('bg-sky-500', 'animate-pulse');
+      } else if (mode === 'error') {
+        pill.classList.add('bg-rose-100', 'text-rose-900', 'dark:bg-rose-500/15', 'dark:text-rose-300');
+        dot.classList.add('bg-rose-500');
+      } else {
+        pill.classList.add('bg-amber-100', 'text-amber-900', 'dark:bg-amber-500/15', 'dark:text-amber-300');
+        dot.classList.add('bg-amber-500');
+      }
+    }
+
+    // Save locally and push to Cloud Firestore if authenticated
+    async function saveArchive() {
+      archiveState.updatedAt = Date.now();
+      if (archiveState.days[selectedDate]) {
+        archiveState.days[selectedDate].updatedAt = Date.now();
+      }
+      saveLocalArchiveOnly();
+
+      if (!currentUser || !db || isApplyingRemote) return;
+
+      try {
+        setSyncStatus('syncing', 'Syncing...');
+        const archiveDocRef = doc(db, 'artifacts', APP_ID, 'users', currentUser.uid, 'triageArchive', 'main');
+        await setDoc(
+          archiveDocRef,
+          {
+            schemaVersion: 2,
+            daysJson: JSON.stringify(archiveState.days),
+            lastBackupDate: archiveState.lastBackupDate || null,
+            updatedAt: archiveState.updatedAt,
+            serverUpdatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        setSyncStatus('synced', 'Synced to Cloud');
+      } catch (err) {
+        console.error('Firestore write error:', err);
+        if (err.code === 'permission-denied') {
+          setSyncStatus('error', 'Permission Denied (Check Rules)');
+        } else {
+          setSyncStatus('offline', 'Local Offline Fallback');
+        }
+      }
+    }
+
+    // Merge remote Firestore days with local cached days non-destructively
+    function mergeRemoteDays(remoteDays, remoteLastBackupDate) {
+      if (remoteLastBackupDate) {
+        if (!archiveState.lastBackupDate || remoteLastBackupDate > archiveState.lastBackupDate) {
+          archiveState.lastBackupDate = remoteLastBackupDate;
+        }
+      }
+
+      if (!remoteDays || typeof remoteDays !== 'object') return;
+
+      Object.keys(remoteDays).forEach((dateKey) => {
+        const localDay = archiveState.days[dateKey];
+        const remoteDay = remoteDays[dateKey];
+        if (!localDay) {
+          archiveState.days[dateKey] = remoteDay;
+          return;
+        }
+
+        // Merge tasks by id / originId preferring newer state
+        const taskMap = new Map();
+        (remoteDay.tasks || []).forEach((t) => taskMap.set(t.id, t));
+        (localDay.tasks || []).forEach((t) => {
+          if (!taskMap.has(t.id)) {
+            taskMap.set(t.id, t);
+          } else if ((localDay.updatedAt || 0) > (remoteDay.updatedAt || 0)) {
+            taskMap.set(t.id, t);
+          }
+        });
+
+        archiveState.days[dateKey] = {
+          tasks: Array.from(taskMap.values()),
+          rituals: { ...(remoteDay.rituals || {}), ...(localDay.rituals || {}) },
+          updatedAt: Math.max(localDay.updatedAt || 0, remoteDay.updatedAt || 0),
+        };
+      });
+    }
+
+    function attachCloudListener(user) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      if (!user || !db) return;
+
+      const archiveDocRef = doc(db, 'artifacts', APP_ID, 'users', user.uid, 'triageArchive', 'main');
+      setSyncStatus('syncing', 'Syncing...');
+
+      unsubscribeSnapshot = onSnapshot(
+        archiveDocRef,
+        async (snap) => {
+          try {
+            isApplyingRemote = true;
+            if (snap.exists()) {
+              const data = snap.data();
+              const remoteDays = data.daysJson ? JSON.parse(data.daysJson) : {};
+              if (mergedUid !== user.uid) {
+                mergeRemoteDays(remoteDays, data.lastBackupDate || null);
+                mergedUid = user.uid;
+                performAutoRolloverIfNeeded();
+                saveLocalArchiveOnly();
+                isApplyingRemote = false;
+                await saveArchive();
+              } else {
+                archiveState.days = remoteDays;
+                if (data.lastBackupDate) archiveState.lastBackupDate = data.lastBackupDate;
+                ensureDayRecord(selectedDate);
+                saveLocalArchiveOnly();
+              }
+            } else {
+              mergedUid = user.uid;
+              performAutoRolloverIfNeeded();
+              isApplyingRemote = false;
+              await saveArchive();
+            }
+
+            isApplyingRemote = false;
+            setSyncStatus('synced', 'Synced to Cloud');
+            updateBackupReminderBadge();
+            render();
+          } catch (err) {
+            isApplyingRemote = false;
+            console.error('Snapshot parse error:', err);
+            setSyncStatus('offline', 'Local Offline Fallback');
+          }
+        },
+        (error) => {
+          isApplyingRemote = false;
+          console.error('Firestore listener error:', error);
+          if (error.code === 'permission-denied') {
+            setSyncStatus('error', 'Permission Denied (Check Rules)');
+            showToast('Firestore permission denied. Copy your UID and publish your Firestore security rules.', 'warn');
+          } else {
+            setSyncStatus('offline', 'Local Offline Fallback');
+          }
+        }
+      );
+    }
+
+    function initFirebase() {
+      const btnGoogleSignIn = document.getElementById('btn-google-signin');
+      const googleSignInLabel = document.getElementById('google-signin-label');
+      const btnSignOut = document.getElementById('btn-signout');
+      const btnCopyUid = document.getElementById('btn-copy-uid');
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            const identity = `${user.email || user.displayName || 'Google User'} • UID: ${user.uid}`;
+            setSyncStatus('syncing', 'Syncing...', identity);
+            googleSignInLabel.textContent = 'Switch Google Account';
+            btnSignOut.classList.remove('hidden');
+            btnCopyUid.classList.remove('hidden');
+            attachCloudListener(user);
+          } else {
+            if (unsubscribeSnapshot) {
+              unsubscribeSnapshot();
+              unsubscribeSnapshot = null;
+            }
+            setSyncStatus('offline', 'Local Offline Fallback', 'Not signed in • Sign in with Google to sync PC & phone');
+            googleSignInLabel.textContent = 'Link Google Account';
+            btnSignOut.classList.add('hidden');
+            btnCopyUid.classList.add('hidden');
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncStatus('offline', 'Local Offline Fallback', 'Running in local-only mode');
+      }
+
+      btnGoogleSignIn.addEventListener('click', async () => {
+        if (!auth) {
+          showToast('Firebase Auth is unavailable.', 'warn');
+          return;
+        }
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          mergedUid = null;
+          await signInWithPopup(auth, provider);
+          showToast('Signed in with Google! Syncing archive...', 'success');
+        } catch (err) {
+          showToast(err.message || 'Sign-in popup closed or blocked.', 'warn');
+        }
+      });
+
+      btnSignOut.addEventListener('click', async () => {
+        if (!auth) return;
+        try {
+          await signOut(auth);
+          mergedUid = null;
+          showToast('Signed out. Local browser cache remains intact.', 'info');
+        } catch (err) {
+          showToast('Could not sign out.', 'warn');
+        }
+      });
+
+      btnCopyUid.addEventListener('click', () => {
+        if (!currentUser || !currentUser.uid) {
+          showToast('Sign in first to copy your UID.', 'warn');
+          return;
+        }
+        copyTextToClipboard(currentUser.uid, `Copied UID: ${currentUser.uid}`);
+      });
+    }
+
+    // Theme Handling
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isCurrentlyDark);
+    });
+
+    // Live IST Clock & 11:00 PM IST Countdown
+    function updateISTClock() {
+      const now = new Date();
+      const istTimeStr = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(now);
+      document.getElementById('live-date-ist').textContent = `${istTimeStr} IST`;
+
+      // Compute time remaining until 11:00 PM IST
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(now);
+      const h = Number(parts.find((p) => p.type === 'hour').value);
+      const m = Number(parts.find((p) => p.type === 'minute').value);
+      const currentMins = h * 60 + m;
+      const targetMins = 23 * 60; // 11:00 PM IST
+      const countdownEl = document.getElementById('digest-countdown');
+
+      if (currentMins < targetMins) {
+        const diff = targetMins - currentMins;
+        const hrs = Math.floor(diff / 60);
+        const mins = diff % 60;
+        countdownEl.textContent = `11:00 PM IST Sync in ${hrs}h ${mins}m`;
+      } else {
+        countdownEl.textContent = '11:00 PM IST Sync Window Open';
+      }
+    }
+
+    // 7-Day Backup Reminder Badge
+    function updateBackupReminderBadge() {
+      const badge = document.getElementById('backup-reminder-badge');
+      const today = getTodayIST();
+      const last = archiveState.lastBackupDate;
+
+      badge.className = 'font-mono text-xs px-2.5 py-1 rounded-full';
+      if (!last) {
+        badge.classList.add('bg-amber-100', 'text-amber-900', 'dark:bg-amber-500/15', 'dark:text-amber-300');
+        badge.textContent = 'Backup overdue (7d+)';
+        return;
+      }
+
+      const age = daysBetween(last, today);
+      if (age <= 0) {
+        badge.classList.add('bg-emerald-100', 'text-emerald-900', 'dark:bg-emerald-500/15', 'dark:text-emerald-300');
+        badge.textContent = 'Backup: Today';
+      } else if (age < 7) {
+        badge.classList.add('bg-stone-200/80', 'dark:bg-zinc-800', 'text-stone-700', 'dark:text-zinc-300');
+        badge.textContent = `Backup: ${age}d ago`;
+      } else {
+        badge.classList.add('bg-amber-100', 'text-amber-900', 'dark:bg-amber-500/15', 'dark:text-amber-300');
+        badge.textContent = 'Backup overdue (7d+)';
+      }
+    }
+
+    // Task CRUD Actions
+    function getActiveTop3Count(dayRec) {
+      return (dayRec.tasks || []).filter((t) => t.bucket === 'top3' && !t.done).length;
+    }
+
+    function addTask(text, bucket) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+
+      const dayRec = ensureDayRecord(selectedDate);
+      let targetBucket = bucket || 'inbox';
+
+      if (targetBucket === 'top3' && getActiveTop3Count(dayRec) >= 3) {
+        targetBucket = 'inbox';
+        showToast('Top 3 is full (3/3 active). Added to Capture Inbox instead.', 'warn');
+      }
+
+      dayRec.tasks.unshift({
+        id: generateId(),
+        text: cleanText,
+        bucket: targetBucket,
+        done: false,
+        createdAt: Date.now(),
+        rolloverCount: 0,
+        rolledFrom: null,
+      });
+
+      saveArchive();
+      render();
+    }
+
+    function toggleTaskDone(taskId) {
+      const dayRec = ensureDayRecord(selectedDate);
+      const task = dayRec.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+
+      if (task.done && task.bucket === 'top3' && getActiveTop3Count(dayRec) >= 3) {
+        showToast('Top 3 already has 3 active tasks. Demote one before reopening this item.', 'warn');
+        return;
+      }
+
+      task.done = !task.done;
+      saveArchive();
+      render();
+    }
+
+    function moveTaskBucket(taskId, newBucket) {
+      const dayRec = ensureDayRecord(selectedDate);
+      const task = dayRec.tasks.find((t) => t.id === taskId);
+      if (!task || task.bucket === newBucket) return;
+
+      if (newBucket === 'top3' && !task.done && getActiveTop3Count(dayRec) >= 3) {
+        showToast('Top 3 is capped at 3 active tasks. Complete or move one out first.', 'warn');
+        render();
+        return;
+      }
+
+      task.bucket = newBucket;
+      saveArchive();
+      render();
+    }
+
+    function deleteTask(taskId) {
+      const dayRec = ensureDayRecord(selectedDate);
+      dayRec.tasks = dayRec.tasks.filter((t) => t.id !== taskId);
+      saveArchive();
+      render();
+    }
+
+    // Render Board
+    function render() {
+      const today = getTodayIST();
+      const dayRec = ensureDayRecord(selectedDate);
+      const tasks = dayRec.tasks || [];
+
+      // Date switcher controls
+      const datePicker = document.getElementById('date-picker');
+      const viewBadge = document.getElementById('date-view-badge');
+      const btnToday = document.getElementById('btn-today-date');
+      datePicker.value = selectedDate;
+
+      if (selectedDate === today) {
+        viewBadge.textContent = 'Today (IST)';
+        viewBadge.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300';
+        btnToday.classList.add('hidden');
+      } else {
+        viewBadge.textContent = 'Archive View';
+        viewBadge.className = 'font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300';
+        btnToday.classList.remove('hidden');
+      }
+
+      // Overall Progress Bar
+      const totalTasks = tasks.length;
+      const doneTasks = tasks.filter((t) => t.done).length;
+      const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('progress-label').textContent = `${doneTasks} / ${totalTasks} completed (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // Top 3 Counter
+      const activeTop3 = getActiveTop3Count(dayRec);
+      document.getElementById('top3-counter').textContent = `${activeTop3} / 3 active`;
+
+      // Render each bucket
+      BUCKETS.forEach((b) => {
+        const listEl = document.getElementById(`list-${b.id}`);
+        if (!listEl) return;
+
+        const bucketTasks = tasks
+          .filter((t) => t.bucket === b.id)
+          .sort((a, c) => Number(a.done) - Number(c.done));
+
+        const countBadge = document.getElementById(`count-${b.id}`);
+        if (countBadge) {
+          countBadge.textContent = String(bucketTasks.length);
+        }
+
+        listEl.innerHTML = '';
+
+        if (bucketTasks.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'text-xs text-stone-400 dark:text-zinc-500 italic py-3 px-3 rounded-xl border border-dashed border-stone-200 dark:border-zinc-800 text-center';
+          emptyLi.textContent = b.id === 'top3'
+            ? 'No Top 3 priorities locked yet. Promote up to 3 critical tasks.'
+            : 'No tasks in this bucket.';
+          listEl.appendChild(emptyLi);
+          return;
+        }
+
+        bucketTasks.forEach((task) => {
+          const li = document.createElement('li');
+          const isStale = !task.done && (task.rolloverCount || 0) >= 3;
+
+          li.className = [
+            'task-row-grid flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition',
+            task.done
+              ? 'bg-stone-50/70 dark:bg-zinc-950/50 border-stone-100 dark:border-zinc-800/70 opacity-65'
+              : isStale
+                ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-700/60'
+                : 'bg-stone-50 dark:bg-zinc-950 border-stone-200/80 dark:border-zinc-800',
+          ].join(' ');
+
+          // Checkbox
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.setAttribute('aria-label', task.done ? 'Mark incomplete' : 'Mark complete');
+          checkBtn.className = [
+            'w-5 h-5 rounded-md border flex items-center justify-center transition cursor-pointer shrink-0',
+            task.done
+              ? 'bg-emerald-500 border-emerald-500 text-white'
+              : 'border-stone-300 dark:border-zinc-600 hover:border-amber-500',
+          ].join(' ');
+          if (task.done) {
+            checkBtn.innerHTML = '<svg width="12" height="12" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          }
+          checkBtn.addEventListener('click', () => toggleTaskDone(task.id));
+
+          // Task text + rollover badge
+          const contentDiv = document.createElement('div');
+          contentDiv.className = 'flex-1 min-w-0';
+
+          const textSpan = document.createElement('p');
+          textSpan.className = [
+            'text-xs sm:text-sm leading-snug break-words',
+            task.done ? 'line-through text-stone-400 dark:text-zinc-500' : 'text-stone-800 dark:text-zinc-200 font-medium',
+          ].join(' ');
+          textSpan.textContent = task.text;
+          contentDiv.appendChild(textSpan);
+
+          if ((task.rolloverCount || 0) > 0) {
+            const rollBadge = document.createElement('span');
+            rollBadge.className = isStale
+              ? 'inline-block mt-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 dark:bg-amber-500/25 dark:text-amber-200'
+              : 'inline-block mt-1 font-mono text-[11px] px-2 py-0.5 rounded-md bg-stone-200/70 text-stone-600 dark:bg-zinc-800 dark:text-zinc-400';
+            rollBadge.textContent = `Rolled ${task.rolloverCount}d${task.rolledFrom ? ` • from ${task.rolledFrom}` : ''}`;
+            contentDiv.appendChild(rollBadge);
+          }
+
+          // Bucket Selector
+          const bucketWrap = document.createElement('div');
+          bucketWrap.className = 'task-bucket-wrap shrink-0';
+          const selectEl = document.createElement('select');
+          selectEl.setAttribute('aria-label', 'Move task to bucket');
+          selectEl.className = 'font-mono text-[11px] bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-lg px-2 py-1 text-stone-700 dark:text-zinc-300 focus:outline-none cursor-pointer';
+          BUCKETS.forEach((opt) => {
+            const option = document.createElement('option');
+            option.value = opt.id;
+            option.textContent = opt.short;
+            if (opt.id === task.bucket) option.selected = true;
+            selectEl.appendChild(option);
+          });
+          selectEl.addEventListener('change', (e) => moveTaskBucket(task.id, e.target.value));
+          bucketWrap.appendChild(selectEl);
+
+          // Delete Button
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Delete task');
+          delBtn.className = 'p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer shrink-0';
+          delBtn.innerHTML = '<svg width="14" height="14" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+          delBtn.addEventListener('click', () => deleteTask(task.id));
+
+          li.appendChild(checkBtn);
+          li.appendChild(contentDiv);
+          li.appendChild(bucketWrap);
+          li.appendChild(delBtn);
+          listEl.appendChild(li);
+        });
+      });
+
+      // Render 11:00 PM IST Ritual Checklist
+      const ritualList = document.getElementById('ritual-list');
+      ritualList.innerHTML = '';
+      let ritualDoneCount = 0;
+
+      RITUAL_ITEMS.forEach((item) => {
+        const checked = Boolean(dayRec.rituals[item.id]);
+        if (checked) ritualDoneCount++;
+
+        const li = document.createElement('li');
+        li.className = [
+          'flex items-start gap-2.5 p-3 rounded-xl border transition cursor-pointer',
+          checked
+            ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+            : 'bg-stone-50 dark:bg-zinc-950 border-stone-200/80 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700',
+        ].join(' ');
+
+        const box = document.createElement('span');
+        box.className = [
+          'mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0',
+          checked
+            ? 'bg-emerald-500 border-emerald-500 text-white'
+            : 'border-stone-300 dark:border-zinc-600',
+        ].join(' ');
+        if (checked) {
+          box.innerHTML = '<svg width="11" height="11" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+        }
+
+        const label = document.createElement('span');
+        label.className = checked
+          ? 'text-xs leading-relaxed line-through text-stone-400 dark:text-zinc-500'
+          : 'text-xs leading-relaxed text-stone-700 dark:text-zinc-300';
+        label.textContent = item.label;
+
+        li.appendChild(box);
+        li.appendChild(label);
+        li.addEventListener('click', () => {
+          dayRec.rituals[item.id] = !checked;
+          saveArchive();
+          render();
+        });
+        ritualList.appendChild(li);
+      });
+
+      document.getElementById('ritual-progress').textContent = `${ritualDoneCount} / ${RITUAL_ITEMS.length} completed`;
+
+      // Re-run archive search if query active
+      const searchVal = document.getElementById('archive-search-input').value;
+      if (searchVal.trim()) {
+        renderArchiveSearch(searchVal);
+      }
+    }
+
+    // Cross-Date Archive Search
+    function renderArchiveSearch(query) {
+      const panel = document.getElementById('archive-search-panel');
+      const resultsEl = document.getElementById('archive-search-results');
+      const countEl = document.getElementById('archive-search-count');
+      const clearBtn = document.getElementById('btn-clear-search');
+
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        panel.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      panel.classList.remove('hidden');
+
+      const matches = [];
+      const sortedDates = Object.keys(archiveState.days).sort().reverse();
+
+      sortedDates.forEach((dateKey) => {
+        const dayTasks = archiveState.days[dateKey]?.tasks || [];
+        dayTasks.forEach((task) => {
+          if (task.text.toLowerCase().includes(q)) {
+            matches.push({ dateKey, task });
+          }
+        });
+      });
+
+      countEl.textContent = `${matches.length} matching task${matches.length === 1 ? '' : 's'} across archive`;
+      resultsEl.innerHTML = '';
+
+      if (matches.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'text-xs text-stone-500 dark:text-zinc-400 py-2';
+        empty.textContent = `No tasks found matching "${query.trim()}".`;
+        resultsEl.appendChild(empty);
+        return;
+      }
+
+      matches.forEach(({ dateKey, task }) => {
+        const bucketMeta = BUCKETS.find((b) => b.id === task.bucket) || { short: task.bucket };
+        const li = document.createElement('li');
+        li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800';
+
+        const left = document.createElement('div');
+        left.className = 'flex flex-wrap items-center gap-2 min-w-0';
+
+        const statusBadge = document.createElement('span');
+        statusBadge.className = task.done
+          ? 'font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-300'
+          : 'font-mono text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
+        statusBadge.textContent = task.done ? 'DONE' : 'OPEN';
+
+        const dateBadge = document.createElement('span');
+        dateBadge.className = 'font-mono text-[11px] text-stone-500 dark:text-zinc-400';
+        dateBadge.textContent = dateKey;
+
+        const bucketBadge = document.createElement('span');
+        bucketBadge.className = 'font-mono text-[11px] px-2 py-0.5 rounded bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300';
+        bucketBadge.textContent = bucketMeta.short;
+
+        const textSpan = document.createElement('span');
+        textSpan.className = task.done
+          ? 'text-xs line-through text-stone-500 dark:text-zinc-400'
+          : 'text-xs font-medium text-stone-800 dark:text-zinc-200';
+        textSpan.textContent = task.text;
+
+        left.appendChild(statusBadge);
+        left.appendChild(dateBadge);
+        left.appendChild(bucketBadge);
+        left.appendChild(textSpan);
+
+        const jumpBtn = document.createElement('button');
+        jumpBtn.type = 'button';
+        jumpBtn.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition cursor-pointer';
+        jumpBtn.textContent = 'Jump';
+        jumpBtn.addEventListener('click', () => {
+          selectedDate = dateKey;
+          render();
+          showToast(`Switched to IST board: ${dateKey}`, 'info');
+        });
+
+        li.appendChild(left);
+        li.appendChild(jumpBtn);
+        resultsEl.appendChild(li);
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('capture-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('capture-input');
+      const bucket = document.getElementById('capture-bucket').value;
+      if (!input.value.trim()) return;
+      addTask(input.value, bucket);
+      input.value = '';
+    });
+
+    // Keyboard shortcut '/' to focus capture input
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById('capture-input').focus();
+      }
+    });
+
+    // Date Switcher Controls
+    document.getElementById('btn-prev-date').addEventListener('click', () => {
+      selectedDate = shiftDateStr(selectedDate, -1);
+      render();
+    });
+
+    document.getElementById('btn-next-date').addEventListener('click', () => {
+      selectedDate = shiftDateStr(selectedDate, 1);
+      render();
+    });
+
+    document.getElementById('date-picker').addEventListener('change', (e) => {
+      if (e.target.value) {
+        selectedDate = e.target.value;
+        render();
+      }
+    });
+
+    document.getElementById('btn-today-date').addEventListener('click', () => {
+      selectedDate = getTodayIST();
+      render();
+    });
+
+    // Cross-Date Search Controls
+    document.getElementById('archive-search-input').addEventListener('input', (e) => {
+      renderArchiveSearch(e.target.value);
+    });
+
+    document.getElementById('btn-clear-search').addEventListener('click', () => {
+      const input = document.getElementById('archive-search-input');
+      input.value = '';
+      renderArchiveSearch('');
+    });
+
+    // Clear Done Tasks for Currently Viewed Date
+    document.getElementById('btn-clear-done').addEventListener('click', () => {
+      const dayRec = ensureDayRecord(selectedDate);
+      const before = dayRec.tasks.length;
+      dayRec.tasks = dayRec.tasks.filter((t) => !t.done);
+      const removed = before - dayRec.tasks.length;
+      if (removed === 0) {
+        showToast('No completed tasks to clear on this date.', 'info');
+        return;
+      }
+      saveArchive();
+      render();
+      showToast(`Cleared ${removed} completed task${removed === 1 ? '' : 's'}.`, 'success');
+    });
+
+    // Export PARA Markdown Handoff
+    document.getElementById('btn-export-handoff').addEventListener('click', () => {
+      const dayRec = ensureDayRecord(selectedDate);
+      const lines = [`## Daily Triage Handoff — ${selectedDate} (IST)`, ''];
+
+      BUCKETS.forEach((b) => {
+        const items = dayRec.tasks.filter((t) => t.bucket === b.id);
+        if (items.length === 0) return;
+        lines.push(`### ${b.label}`);
+        items.forEach((t) => {
+          const mark = t.done ? 'x' : ' ';
+          const rollNote = t.rolloverCount ? ` *(rolled ${t.rolloverCount}d)*` : '';
+          lines.push(`- [${mark}] ${t.text}${rollNote}`);
+        });
+        lines.push('');
+      });
+
+      if (lines.length <= 2) {
+        showToast('No tasks on this date to export.', 'warn');
+        return;
+      }
+
+      copyTextToClipboard(lines.join('\n'), `Copied PARA Handoff Markdown for ${selectedDate}!`);
+    });
+
+    // Export JSON Archive Backup
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const today = getTodayIST();
+      archiveState.lastBackupDate = today;
+      saveArchive();
+      updateBackupReminderBadge();
+
+      const payload = {
+        schemaVersion: 2,
+        exportedAtIST: today,
+        lastBackupDate: today,
+        days: archiveState.days,
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-triage-archive-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported daily-triage-archive-${today}.json`, 'success');
+    });
+
+    // Import JSON Archive Backup
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.days || typeof parsed.days !== 'object') {
+            showToast('Invalid archive JSON schema.', 'warn');
+            return;
+          }
+
+          // Enforce Top 3 cap on every imported day
+          Object.keys(parsed.days).forEach((dateKey) => {
+            const day = parsed.days[dateKey];
+            if (!day || !Array.isArray(day.tasks)) return;
+            let activeTop3 = 0;
+            day.tasks.forEach((task) => {
+              if (task.bucket === 'top3' && !task.done) {
+                if (activeTop3 < 3) {
+                  activeTop3++;
+                } else {
+                  task.bucket = 'inbox';
+                }
+              }
+            });
+          });
+
+          mergeRemoteDays(parsed.days, parsed.lastBackupDate || null);
+          saveArchive();
+          updateBackupReminderBadge();
+          render();
+          showToast('JSON archive merged and synced successfully!', 'success');
+        } catch (err) {
+          showToast('Could not parse JSON file.', 'warn');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Boot Application
+    initTheme();
+    const rolled = performAutoRolloverIfNeeded();
+    saveLocalArchiveOnly();
+    updateISTClock();
+    setInterval(updateISTClock, 30000);
+    updateBackupReminderBadge();
+    render();
+    if (rolled) {
+      showToast('Unfinished tasks automatically carried forward to Today (IST).', 'info');
+    }
+    initFirebase();
+  </script>
+</body>
+</html>
