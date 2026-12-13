@@ -1,0 +1,1467 @@
+<!-- ... existing code ... -->
+      .header-theme-btn {
+        grid-column: 1 / -1;
+      }
+
+      .cloud-sync-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+      }
+
+      .cloud-sync-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+
+      .cloud-sync-actions > button {
+        width: 100%;
+        min-height: 40px;
+        justify-content: center;
+      }
+
+      .capture-controls-row {
+<!-- ... existing code ... -->
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+
+    <!-- Cloud Sync & Account Bar -->
+    <div id="cloud-sync-bar" class="cloud-sync-bar mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 shadow-2xs">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <span id="sync-status-pill" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sync-status-text">Initializing Cloud Sync...</span>
+        </span>
+        <span id="user-profile-label" class="font-mono text-xs text-stone-600 dark:text-zinc-400 truncate max-w-[260px] sm:max-w-md" title="">
+          Connecting session...
+        </span>
+      </div>
+
+      <div class="cloud-sync-actions flex items-center gap-2 shrink-0">
+        <button id="btn-google-signin" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-90 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
+          </svg>
+          <span>Link Google Account</span>
+        </button>
+        <button id="btn-signout" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-700 transition cursor-pointer">
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Daily Capture &amp; Triage</h1>
+          <span id="live-date-ist" class="font-mono text-xs px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+            IST Sync Ready
+          </span>
+          <span id="digest-countdown" class="font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+            11:00 PM IST Sync
+          </span>
+          <span id="backup-reminder-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300">
+            Backup: Checking...
+          </span>
+        </div>
+        <p class="mt-1 text-xs sm:text-sm text-stone-600 dark:text-zinc-400">
+          Zero-friction capture → Top 3 non-negotiables → PARA project handoff.
+        </p>
+      </div>
+<!-- ... existing code ... -->
+      <!-- Right Controls: Theme Toggle, Export/Import JSON, Export Handoff, Reset Day -->
+      <div class="header-toolbar-grid flex flex-wrap items-center gap-2">
+<!-- ... existing code ... -->
+        <button id="btn-reset-day" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span class="hidden sm:inline">Reset Day</span>
+          <span class="sm:hidden">Clear Done</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- IST Date Switcher & Archive Search Bar -->
+    <section class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Date Switcher -->
+      <div class="lg:col-span-6 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-2.5 shadow-2xs">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev-date" type="button" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition cursor-pointer">
+            &lsaquo; Prev
+          </button>
+          <input id="date-picker" type="date" aria-label="Select IST Date" class="font-mono text-xs font-semibold bg-stone-100 dark:bg-zinc-800 text-stone-800 dark:text-zinc-200 rounded-xl px-3 py-2 border border-transparent focus:border-stone-400 dark:focus:border-zinc-600 focus:outline-none cursor-pointer" />
+          <button id="btn-next-date" type="button" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition cursor-pointer">
+            Next &rsaquo;
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="date-view-badge" class="font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300">
+            Today (IST)
+          </span>
+          <button id="btn-today-date" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-stone-950 transition cursor-pointer">
+            Today
+          </button>
+        </div>
+      </div>
+
+      <!-- Cross-Date Archive Search -->
+      <div class="lg:col-span-6 relative bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 rounded-2xl p-2.5 shadow-2xs flex items-center gap-2">
+        <svg class="w-4 h-4 text-stone-400 dark:text-zinc-500 ml-1.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="archive-search-input" type="search" placeholder="Search across all saved IST dates..." class="w-full py-1.5 bg-transparent text-xs sm:text-sm placeholder:text-stone-400 dark:placeholder:text-zinc-500 focus:outline-none" />
+        <button id="btn-clear-search" type="button" class="hidden text-xs font-mono px-2 py-1 rounded-lg bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 cursor-pointer">
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <!-- Cross-Date Search Results Panel -->
+    <section id="archive-search-panel" class="hidden mt-3 bg-white dark:bg-zinc-900 border border-amber-400/60 dark:border-amber-500/40 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between pb-2.5 border-b border-stone-100 dark:border-zinc-800">
+        <span id="archive-search-count" class="font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">0 matching tasks across archive</span>
+        <span class="text-xs text-stone-500 dark:text-zinc-400">Click Jump to open that IST date</span>
+      </div>
+      <ul id="archive-search-results" class="mt-3 space-y-2 max-h-64 overflow-y-auto"></ul>
+    </section>
+
+    <!-- Daily Completion Progress Bar -->
+<!-- ... existing code ... -->
+  <script type="module">
+    /**
+     * Daily Capture & Triage Application (v2 Datewise IST + Firebase Cloud Sync)
+     * Real-time Firestore persistence per authenticated UID with seamless local cache
+     * and automatic rollover of unfinished tasks across IST calendar days.
+     */
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      signInWithPopup,
+      linkWithPopup,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    (function () {
+      const STORAGE_KEY_V2 = 'daily_triage_archive_v2';
+      const STORAGE_KEY_V1 = 'daily_triage_state_v1';
+      const BACKUP_META_KEY = 'daily_triage_last_backup_v2';
+      const THEME_KEY = 'daily_triage_theme_v1';
+
+      const BUCKET_META = {
+        inbox: { label: '📥 Inbox', short: 'Inbox' },
+        top3: { label: '🔥 Top 3', short: 'Top 3' },
+        batch: { label: '⚡ Quick Batch', short: 'Batch' },
+        youtube: { label: '🎬 YouTube', short: 'YouTube' },
+        wordpress: { label: '🌐 WordPress', short: 'WordPress' },
+        mba: { label: '🎓 MBA 2027', short: 'MBA 2027' },
+        personal: { label: '🏠 Personal', short: 'Personal' },
+      };
+
+      const DEFAULT_RITUALS = [
+        { id: 'r1', text: 'Empty Capture Inbox (0 untriaged items left)', done: false },
+        { id: 'r2', text: 'Copy PARA Handoff Markdown into handoff-* Docs', done: false },
+        { id: 'r3', text: 'Sync Keep notes (Dec 2026 expenses, Grocery List, Application 2027, Funds 2026-27)', done: false },
+        { id: 'r4', text: 'Pick max 3 Non-Negotiables for tomorrow morning', done: false },
+      ];
+
+      // Get YYYY-MM-DD in Asia/Kolkata (IST)
+      function getISTDateString(dateObj = new Date()) {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(dateObj);
+      }
+
+      // Shift an IST YYYY-MM-DD date string by deltaDays (-1, +1)
+      function shiftISTDate(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const utcDate = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        return utcDate.toISOString().slice(0, 10);
+      }
+
+      // Multi-day v2 archive state
+      let archiveState = {
+        schemaVersion: 2,
+        days: {}, // { 'YYYY-MM-DD': { tasks: [], rituals: [], updatedAt: number } }
+        lastBackupAt: null,
+        updatedAt: 0,
+      };
+
+      let selectedDate = getISTDateString();
+      let currentUser = null;
+      let db = null;
+      let auth = null;
+      let unsubscribeSnapshot = null;
+      let isApplyingRemote = false;
+      let hasMergedLocalForUid = null;
+
+      // DOM References
+      const captureForm = document.getElementById('capture-form');
+      const taskInput = document.getElementById('task-input');
+      const bucketSelect = document.getElementById('bucket-select');
+      const progressBar = document.getElementById('progress-bar');
+      const progressBadge = document.getElementById('progress-badge');
+      const progressPercent = document.getElementById('progress-percent');
+      const top3Counter = document.getElementById('top3-counter');
+      const markdownPreview = document.getElementById('markdown-preview');
+      const ritualList = document.getElementById('ritual-list');
+      const ritualCounter = document.getElementById('ritual-counter');
+      const datePicker = document.getElementById('date-picker');
+      const dateViewBadge = document.getElementById('date-view-badge');
+      const btnTodayDate = document.getElementById('btn-today-date');
+      const archiveSearchInput = document.getElementById('archive-search-input');
+      const archiveSearchPanel = document.getElementById('archive-search-panel');
+      const archiveSearchResults = document.getElementById('archive-search-results');
+      const archiveSearchCount = document.getElementById('archive-search-count');
+      const btnClearSearch = document.getElementById('btn-clear-search');
+
+      // Toast Notification Utility (Replaces alert/confirm)
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-stone-700 dark:border-zinc-300',
+          warn: 'bg-amber-600 text-white border-amber-500',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-lg transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 200);
+        }, 3200);
+      }
+
+      // Update Cloud Sync Status Pill in Header
+      function setSyncStatus(mode, label, profileText) {
+        const pill = document.getElementById('sync-status-pill');
+        const dot = document.getElementById('sync-status-dot');
+        const statusText = document.getElementById('sync-status-text');
+        const profileLabel = document.getElementById('user-profile-label');
+
+        if (mode === 'synced') {
+          pill.className =
+            'inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        } else if (mode === 'syncing') {
+          pill.className =
+            'inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-300';
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+        } else {
+          pill.className =
+            'inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        }
+
+        statusText.textContent = label;
+        if (profileText !== undefined) {
+          profileLabel.textContent = profileText;
+          profileLabel.title = profileText;
+        }
+      }
+
+      // Update 7-day Backup Reminder Badge
+      function updateBackupBadge() {
+        const badge = document.getElementById('backup-reminder-badge');
+        const storedLast = archiveState.lastBackupAt || Number(localStorage.getItem(BACKUP_META_KEY) || 0);
+
+        if (!storedLast) {
+          badge.textContent = 'Backup: Not yet exported';
+          badge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300';
+          return;
+        }
+
+        const daysElapsed = Math.floor((Date.now() - storedLast) / (1000 * 60 * 60 * 24));
+        if (daysElapsed >= 7) {
+          badge.textContent = `Backup overdue (${daysElapsed}d+)`;
+          badge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300 font-semibold';
+        } else if (daysElapsed === 0) {
+          badge.textContent = 'Backup: Today';
+          badge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300';
+        } else {
+          badge.textContent = `Backup: ${daysElapsed}d ago`;
+          badge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300';
+        }
+      }
+
+      // Theme Management
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      });
+
+      // Live IST Date & Countdown to 11:00 PM IST
+      function updateISTClock() {
+        try {
+          const now = new Date();
+          const istFormatter = new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+          });
+          document.getElementById('live-date-ist').textContent = `${istFormatter.format(now)} IST`;
+
+          const istParts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: 'numeric',
+            minute: 'numeric',
+            hour12: false,
+          }).formatToParts(now);
+
+          const h = parseInt(istParts.find((p) => p.type === 'hour').value, 10);
+          const m = parseInt(istParts.find((p) => p.type === 'minute').value, 10);
+          const currentMinutes = h * 60 + m;
+          const targetMinutes = 23 * 60; // 11:00 PM IST
+
+          const countdownEl = document.getElementById('digest-countdown');
+          if (currentMinutes < targetMinutes) {
+            const diff = targetMinutes - currentMinutes;
+            const hrs = Math.floor(diff / 60);
+            const mins = diff % 60;
+            countdownEl.textContent = `11:00 PM IST Sync in ${hrs}h ${mins}m`;
+          } else {
+            countdownEl.textContent = `11:00 PM IST Sync Window Active`;
+          }
+        } catch (err) {
+          document.getElementById('live-date-ist').textContent = 'IST Sync Ready';
+        }
+      }
+
+      // Ensure a day record exists in archiveState
+      function ensureDayRecord(dateStr) {
+        if (!archiveState.days[dateStr]) {
+          archiveState.days[dateStr] = {
+            tasks: [],
+            rituals: JSON.parse(JSON.stringify(DEFAULT_RITUALS)),
+            updatedAt: Date.now(),
+          };
+        }
+        if (!Array.isArray(archiveState.days[dateStr].tasks)) {
+          archiveState.days[dateStr].tasks = [];
+        }
+        if (
+          !Array.isArray(archiveState.days[dateStr].rituals) ||
+          archiveState.days[dateStr].rituals.length !== DEFAULT_RITUALS.length
+        ) {
+          archiveState.days[dateStr].rituals = JSON.parse(JSON.stringify(DEFAULT_RITUALS));
+        }
+        return archiveState.days[dateStr];
+      }
+
+      // Automatically carry forward unfinished tasks from the most recent active IST date to today
+      function performAutoRolloverIfNeeded() {
+        const todayIST = getISTDateString();
+        const sortedDates = Object.keys(archiveState.days).sort();
+        const previousDates = sortedDates.filter((d) => d < todayIST);
+
+        if (previousDates.length === 0) {
+          ensureDayRecord(todayIST);
+          return false;
+        }
+
+        // Find latest previous date that has tasks
+        let sourceDate = null;
+        for (let i = previousDates.length - 1; i >= 0; i--) {
+          const d = previousDates[i];
+          if (archiveState.days[d] && Array.isArray(archiveState.days[d].tasks) && archiveState.days[d].tasks.length > 0) {
+            sourceDate = d;
+            break;
+          }
+        }
+
+        const todayRecord = ensureDayRecord(todayIST);
+        if (!sourceDate) return false;
+
+        const unfinishedFromPrev = archiveState.days[sourceDate].tasks.filter((t) => !t.done);
+        if (unfinishedFromPrev.length === 0) return false;
+
+        const existingOriginIds = new Set(
+          todayRecord.tasks.map((t) => t.originId || t.id)
+        );
+
+        let activeTop3Count = todayRecord.tasks.filter((t) => t.bucket === 'top3' && !t.done).length;
+        let rolledCount = 0;
+
+        // Calculate calendar day difference for stale rollover counter
+        const [sy, sm, sd] = sourceDate.split('-').map(Number);
+        const [ty, tm, td] = todayIST.split('-').map(Number);
+        const dayGap = Math.max(
+          1,
+          Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(sy, sm - 1, sd)) / (1000 * 60 * 60 * 24))
+        );
+
+        unfinishedFromPrev.forEach((prevTask, idx) => {
+          const originKey = prevTask.originId || prevTask.id;
+          if (existingOriginIds.has(originKey)) return;
+
+          let targetBucket = prevTask.bucket;
+          if (targetBucket === 'top3') {
+            if (activeTop3Count >= 3) {
+              targetBucket = 'inbox';
+            } else {
+              activeTop3Count++;
+            }
+          }
+
+          const prevRollCount = typeof prevTask.rolloverCount === 'number' ? prevTask.rolloverCount : 0;
+          todayRecord.tasks.push({
+            id: `t_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+            originId: originKey,
+            text: prevTask.text,
+            bucket: targetBucket,
+            done: false,
+            createdAt: prevTask.createdAt || Date.now(),
+            rolledFrom: prevTask.rolledFrom || sourceDate,
+            rolloverCount: prevRollCount + dayGap,
+          });
+          rolledCount++;
+        });
+
+        if (rolledCount > 0) {
+          todayRecord.updatedAt = Date.now();
+          showToast(`Rolled over ${rolledCount} unfinished task${rolledCount > 1 ? 's' : ''} from ${sourceDate}.`, 'info');
+          return true;
+        }
+        return false;
+      }
+
+      // Load local cached archive (with automatic v1 migration)
+      function loadLocalArchive() {
+        const todayIST = getISTDateString();
+        try {
+          const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object') {
+              archiveState = {
+                schemaVersion: 2,
+                days: parsed.days,
+                lastBackupAt: parsed.lastBackupAt || null,
+                updatedAt: parsed.updatedAt || 0,
+              };
+              ensureDayRecord(todayIST);
+              return;
+            }
+          }
+
+          // Migrate legacy v1 single-board state if present
+          const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+          if (rawV1) {
+            const parsedV1 = JSON.parse(rawV1);
+            archiveState.days[todayIST] = {
+              tasks: Array.isArray(parsedV1.tasks) ? parsedV1.tasks : [],
+              rituals:
+                Array.isArray(parsedV1.rituals) && parsedV1.rituals.length === DEFAULT_RITUALS.length
+                  ? parsedV1.rituals
+                  : JSON.parse(JSON.stringify(DEFAULT_RITUALS)),
+              updatedAt: Date.now(),
+            };
+            archiveState.updatedAt = Date.now();
+            saveLocalArchiveOnly();
+            return;
+          }
+        } catch (err) {
+          console.error('Failed to load local archive:', err);
+        }
+
+        ensureDayRecord(todayIST);
+      }
+
+      function saveLocalArchiveOnly() {
+        try {
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(archiveState));
+        } catch (err) {
+          console.error('Failed to save local archive:', err);
+        }
+      }
+
+      // Persist archive locally AND push to Cloud Firestore if authenticated
+      async function saveArchive() {
+        archiveState.updatedAt = Date.now();
+        if (archiveState.days[selectedDate]) {
+          archiveState.days[selectedDate].updatedAt = Date.now();
+        }
+        saveLocalArchiveOnly();
+
+        if (!currentUser || !db || isApplyingRemote) return;
+
+        try {
+          setSyncStatus('syncing', 'Syncing to Cloud...');
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          const archiveDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'triageArchive', 'main');
+
+          await setDoc(
+            archiveDocRef,
+            {
+              schemaVersion: 2,
+              daysJson: JSON.stringify(archiveState.days),
+              lastBackupAt: archiveState.lastBackupAt || null,
+              updatedAt: archiveState.updatedAt,
+              serverUpdatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+
+          setSyncStatus('synced', 'Synced to Cloud');
+        } catch (err) {
+          console.error('Firestore write failed:', err);
+          setSyncStatus('offline', 'Local Cache (Sync Retry Pending)');
+        }
+      }
+
+      // Merge remote Firestore days with local days cleanly (non-destructive)
+      function mergeRemoteDays(remoteDaysObj, remoteLastBackupAt) {
+        const mergedDays = { ...archiveState.days };
+
+        Object.entries(remoteDaysObj || {}).forEach(([dateKey, remoteDay]) => {
+          if (!remoteDay || typeof remoteDay !== 'object') return;
+          const localDay = mergedDays[dateKey];
+
+          if (!localDay) {
+            mergedDays[dateKey] = {
+              tasks: Array.isArray(remoteDay.tasks) ? remoteDay.tasks : [],
+              rituals:
+                Array.isArray(remoteDay.rituals) && remoteDay.rituals.length === DEFAULT_RITUALS.length
+                  ? remoteDay.rituals
+                  : JSON.parse(JSON.stringify(DEFAULT_RITUALS)),
+              updatedAt: remoteDay.updatedAt || Date.now(),
+            };
+          } else {
+            // Merge tasks by id/originId preferring most recently updated state
+            const remoteUpdated = remoteDay.updatedAt || 0;
+            const localUpdated = localDay.updatedAt || 0;
+            if (remoteUpdated >= localUpdated) {
+              mergedDays[dateKey] = {
+                tasks: Array.isArray(remoteDay.tasks) ? remoteDay.tasks : [],
+                rituals:
+                  Array.isArray(remoteDay.rituals) && remoteDay.rituals.length === DEFAULT_RITUALS.length
+                    ? remoteDay.rituals
+                    : localDay.rituals,
+                updatedAt: remoteUpdated,
+              };
+            }
+          }
+        });
+
+        archiveState.days = mergedDays;
+        if (remoteLastBackupAt && (!archiveState.lastBackupAt || remoteLastBackupAt > archiveState.lastBackupAt)) {
+          archiveState.lastBackupAt = remoteLastBackupAt;
+        }
+      }
+
+      // Subscribe to real-time Firestore updates for the signed-in user
+      function attachCloudListener(user) {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        if (!user || !db) return;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const archiveDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'triageArchive', 'main');
+
+        setSyncStatus('syncing', 'Connecting Cloud Archive...');
+
+        unsubscribeSnapshot = onSnapshot(
+          archiveDocRef,
+          async (snap) => {
+            try {
+              isApplyingRemote = true;
+              if (snap.exists()) {
+                const data = snap.data();
+                const remoteDays = data.daysJson ? JSON.parse(data.daysJson) : {};
+                if (hasMergedLocalForUid !== user.uid) {
+                  mergeRemoteDays(remoteDays, data.lastBackupAt || null);
+                  hasMergedLocalForUid = user.uid;
+                  performAutoRolloverIfNeeded();
+                  saveLocalArchiveOnly();
+                  isApplyingRemote = false;
+                  await saveArchive();
+                } else {
+                  archiveState.days = remoteDays;
+                  if (data.lastBackupAt) archiveState.lastBackupAt = data.lastBackupAt;
+                  ensureDayRecord(selectedDate);
+                  saveLocalArchiveOnly();
+                }
+              } else {
+                // First time this UID uses cloud storage: upload local archive
+                hasMergedLocalForUid = user.uid;
+                performAutoRolloverIfNeeded();
+                isApplyingRemote = false;
+                await saveArchive();
+              }
+
+              isApplyingRemote = false;
+              setSyncStatus('synced', 'Synced to Cloud');
+              updateBackupBadge();
+              render();
+            } catch (err) {
+              isApplyingRemote = false;
+              console.error('Snapshot processing error:', err);
+              setSyncStatus('offline', 'Local Cache Active');
+            }
+          },
+          (error) => {
+            isApplyingRemote = false;
+            console.error('Firestore onSnapshot error:', error);
+            setSyncStatus('offline', 'Offline / Local Fallback');
+          }
+        );
+      }
+
+      // Initialize Firebase Auth & Firestore
+      async function initFirebaseCloudSync() {
+        const btnGoogleSignIn = document.getElementById('btn-google-signin');
+        const btnSignOut = document.getElementById('btn-signout');
+
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            setSyncStatus('offline', 'Local Offline Mode', 'Cloud config unavailable (Local Storage active)');
+            btnGoogleSignIn.classList.add('hidden');
+            return;
+          }
+
+          const firebaseConfig =
+            typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+              const isAnon = user.isAnonymous;
+              const identity = isAnon
+                ? `Cloud Session • UID: ${user.uid}`
+                : `${user.displayName || user.email || 'Google Account'} • UID: ${user.uid}`;
+
+              setSyncStatus('syncing', 'Syncing...', identity);
+
+              if (isAnon) {
+                btnGoogleSignIn.classList.remove('hidden');
+                btnSignOut.classList.add('hidden');
+              } else {
+                btnGoogleSignIn.classList.add('hidden');
+                btnSignOut.classList.remove('hidden');
+              }
+
+              attachCloudListener(user);
+            } else {
+              if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+              }
+              setSyncStatus('offline', 'Signed Out (Local Cache)', 'Sign in to sync across PC & mobile');
+              btnGoogleSignIn.classList.remove('hidden');
+              btnSignOut.classList.add('hidden');
+            }
+          });
+
+          // Authenticate first (custom token priority, then anonymous fallback)
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (err) {
+          console.error('Firebase initialization failed:', err);
+          setSyncStatus('offline', 'Local Offline Fallback', 'Using local browser storage');
+          btnGoogleSignIn.classList.add('hidden');
+        }
+      }
+
+      // Google Account Link / Sign-In for true PC <-> Mobile cross-device sync
+      document.getElementById('btn-google-signin').addEventListener('click', async () => {
+        if (!auth) {
+          showToast('Cloud authentication is unavailable in this environment.', 'warn');
+          return;
+        }
+        const provider = new GoogleAuthProvider();
+        try {
+          if (auth.currentUser && auth.currentUser.isAnonymous) {
+            await linkWithPopup(auth.currentUser, provider);
+            showToast('Linked Google Account! Your local tasks are now synced to your account.', 'success');
+          } else {
+            await signInWithPopup(auth, provider);
+            showToast('Signed in with Google! Syncing datewise archive...', 'success');
+          }
+        } catch (err) {
+          if (err && err.code === 'auth/credential-already-in-use') {
+            try {
+              await signInWithPopup(auth, provider);
+              showToast('Signed in to existing Google Account!', 'success');
+            } catch (signInErr) {
+              showToast(signInErr.message || 'Could not complete Google Sign-In.', 'warn');
+            }
+          } else {
+            showToast(err.message || 'Popup sign-in blocked or cancelled.', 'warn');
+          }
+        }
+      });
+
+      document.getElementById('btn-signout').addEventListener('click', async () => {
+        if (!auth) return;
+        try {
+          await signOut(auth);
+          hasMergedLocalForUid = null;
+          await signInAnonymously(auth);
+          showToast('Signed out of Google Account. Switched to device session.', 'info');
+        } catch (err) {
+          showToast('Error signing out.', 'warn');
+        }
+      });
+
+      // Helper to access currently viewed IST day's record
+      function getCurrentDayRecord() {
+        return ensureDayRecord(selectedDate);
+      }
+
+      function getActiveTop3Count() {
+        return getCurrentDayRecord().tasks.filter((t) => t.bucket === 'top3' && !t.done).length;
+      }
+
+      // Add a new task to selectedDate
+      function addTask(text, bucket = 'inbox') {
+        const cleanText = text.trim();
+        if (!cleanText) return;
+
+        let targetBucket = bucket;
+        if (targetBucket === 'top3' && getActiveTop3Count() >= 3) {
+          targetBucket = 'inbox';
+          showToast('Top 3 Focus is full (3/3 active). Added to Capture Inbox instead.', 'warn');
+        }
+
+        const dayRecord = getCurrentDayRecord();
+        dayRecord.tasks.unshift({
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          text: cleanText,
+          bucket: targetBucket,
+          done: false,
+          createdAt: Date.now(),
+          rolloverCount: 0,
+        });
+
+        saveArchive();
+        render();
+      }
+
+      // Toggle task completion
+      function toggleTask(id) {
+        const dayRecord = getCurrentDayRecord();
+        const task = dayRecord.tasks.find((t) => t.id === id);
+        if (!task) return;
+
+        if (task.done && task.bucket === 'top3' && getActiveTop3Count() >= 3) {
+          showToast('Top 3 already has 3 active tasks. Demote one before reopening this.', 'warn');
+          return;
+        }
+
+        task.done = !task.done;
+        saveArchive();
+        render();
+      }
+
+      // Move task to another bucket
+      function moveTask(id, newBucket) {
+        const dayRecord = getCurrentDayRecord();
+        const task = dayRecord.tasks.find((t) => t.id === id);
+        if (!task || task.bucket === newBucket) return;
+
+        if (newBucket === 'top3' && !task.done && getActiveTop3Count() >= 3) {
+          showToast('Top 3 Focus is capped at 3 active priorities. Complete or demote one first.', 'warn');
+          render();
+          return;
+        }
+
+        task.bucket = newBucket;
+        saveArchive();
+        render();
+      }
+
+      // Delete task
+      function deleteTask(id) {
+        const dayRecord = getCurrentDayRecord();
+        dayRecord.tasks = dayRecord.tasks.filter((t) => t.id !== id);
+        saveArchive();
+        render();
+      }
+
+      // Toggle ritual item
+      function toggleRitual(id) {
+        const dayRecord = getCurrentDayRecord();
+        const item = dayRecord.rituals.find((r) => r.id === id);
+        if (!item) return;
+        item.done = !item.done;
+        saveArchive();
+        renderRituals();
+      }
+
+      // Generate PARA Handoff Markdown for selectedDate
+      function generateMarkdown() {
+        const dayRecord = getCurrentDayRecord();
+        const tasks = dayRecord.tasks;
+
+        const formatList = (bucketKey) => {
+          const items = tasks.filter((t) => t.bucket === bucketKey);
+          if (items.length === 0) return '- *(None)*';
+          return items
+            .map((t) => {
+              const staleNote = t.rolloverCount >= 3 ? ` *(Rolled ${t.rolloverCount}d)*` : '';
+              return `- [${t.done ? 'x' : ' '}] ${t.text}${staleNote}`;
+            })
+            .join('\n');
+        };
+
+        return [
+          `## Daily Triage & PARA Sync — ${selectedDate} (11:00 PM IST)`,
+          ``,
+          `### 🔥 Top 3 Non-Negotiables`,
+          formatList('top3'),
+          ``,
+          `### 🎬 handoff-youtube`,
+          formatList('youtube'),
+          ``,
+          `### 🌐 handoff-wordpress`,
+          formatList('wordpress'),
+          ``,
+          `### 🎓 handoff-mba`,
+          formatList('mba'),
+          ``,
+          `### 🏠 Keep Sync (Personal / Quick Batch / Remaining Inbox)`,
+          ...['personal', 'batch', 'inbox']
+            .flatMap((b) => {
+              const items = tasks.filter((t) => t.bucket === b);
+              return items.map((t) => `- [${t.done ? 'x' : ' '}] (${BUCKET_META[b].short}) ${t.text}`);
+            })
+            .concat(
+              tasks.filter((t) => ['personal', 'batch', 'inbox'].includes(t.bucket)).length === 0
+                ? ['- *(None)*']
+                : []
+            ),
+        ].join('\n');
+      }
+
+      // Copy Markdown using document.execCommand('copy') for reliable iFrame support
+      function copyHandoffMarkdown() {
+        const md = generateMarkdown();
+        const textarea = document.createElement('textarea');
+        textarea.value = md;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied ${selectedDate} PARA Handoff Markdown to clipboard!`, 'success');
+        } catch (err) {
+          showToast('Could not copy automatically. Select text in preview below.', 'warn');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Create a single task row DOM element (with rollover & 3+ days stale amber warning)
+      function createTaskElement(task, isTop3 = false) {
+        const isStale = !task.done && typeof task.rolloverCount === 'number' && task.rolloverCount >= 3;
+
+        const li = document.createElement('li');
+        li.className = `task-enter task-row-grid group flex items-center justify-between gap-2.5 p-3 rounded-xl border transition ${
+          task.done
+            ? 'bg-stone-50/70 dark:bg-zinc-950/50 border-stone-100 dark:border-zinc-800/60 opacity-65'
+            : isStale
+            ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-400/80 dark:border-amber-500/40'
+            : isTop3
+            ? 'bg-amber-50/50 dark:bg-amber-500/5 border-amber-200/80 dark:border-amber-500/20'
+            : 'bg-stone-50 dark:bg-zinc-950 border-stone-200/80 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
+        }`;
+
+        const checkboxId = `cb_${task.id}`;
+
+        // Checkbox wrapper
+        const checkboxWrap = document.createElement('div');
+        checkboxWrap.className = 'task-checkbox-wrap shrink-0';
+
+        const checkbox = document.createElement('input');
+        checkbox.id = checkboxId;
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
+        checkbox.className = 'task-checkbox-input w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0';
+        checkbox.addEventListener('change', () => toggleTask(task.id));
+        checkboxWrap.appendChild(checkbox);
+
+        // Task text + rollover badge container
+        const textWrap = document.createElement('div');
+        textWrap.className = 'task-text-label flex-1 min-w-0';
+
+        const textLabel = document.createElement('label');
+        textLabel.htmlFor = checkboxId;
+        textLabel.textContent = task.text;
+        textLabel.className = `block text-sm leading-snug break-words cursor-pointer select-none ${
+          task.done ? 'line-through text-stone-400 dark:text-zinc-500' : 'font-medium'
+        }`;
+        textWrap.appendChild(textLabel);
+
+        if (task.rolledFrom || (typeof task.rolloverCount === 'number' && task.rolloverCount > 0)) {
+          const rollCount = task.rolloverCount || 1;
+          const badge = document.createElement('span');
+          badge.className = isStale
+            ? 'mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-200/90 text-amber-950 dark:bg-amber-500/25 dark:text-amber-200'
+            : 'mt-1 inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded-md bg-stone-200/70 text-stone-600 dark:bg-zinc-800 dark:text-zinc-400';
+          badge.textContent = isStale
+            ? `⚠ Stale: Rolled ${rollCount}d (from ${task.rolledFrom || 'prev'})`
+            : `Rolled ${rollCount}d${task.rolledFrom ? ` • from ${task.rolledFrom}` : ''}`;
+          textWrap.appendChild(badge);
+        }
+
+        // Bucket Move Select
+        const select = document.createElement('select');
+        select.ariaLabel = 'Move task to bucket';
+        select.className =
+          'task-bucket-select text-xs bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-stone-600 dark:text-zinc-300 focus:outline-none cursor-pointer shrink-0';
+
+        Object.entries(BUCKET_META).forEach(([key, meta]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = meta.label;
+          if (key === task.bucket) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener('change', (e) => moveTask(task.id, e.target.value));
+
+        // Delete Button
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete task';
+        delBtn.ariaLabel = 'Delete task';
+        delBtn.className =
+          'task-delete-btn p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer shrink-0';
+        delBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+        delBtn.addEventListener('click', () => deleteTask(task.id));
+
+        li.appendChild(checkboxWrap);
+        li.appendChild(textWrap);
+        li.appendChild(select);
+        li.appendChild(delBtn);
+        return li;
+      }
+
+      // Render Rituals for selectedDate
+      function renderRituals() {
+        const dayRecord = getCurrentDayRecord();
+        ritualList.innerHTML = '';
+        let doneCount = 0;
+
+        dayRecord.rituals.forEach((r) => {
+          if (r.done) doneCount++;
+          const li = document.createElement('li');
+          const label = document.createElement('label');
+          label.className = 'flex items-start gap-3 py-1 cursor-pointer select-none';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = r.done;
+          cb.className = 'mt-0.5 w-5 h-5 sm:w-4 sm:h-4 rounded accent-amber-500 cursor-pointer shrink-0';
+          cb.addEventListener('change', () => toggleRitual(r.id));
+
+          const span = document.createElement('span');
+          span.textContent = r.text;
+          span.className = `text-sm leading-snug ${
+            r.done ? 'line-through text-stone-500' : 'text-stone-200'
+          }`;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          li.appendChild(label);
+          ritualList.appendChild(li);
+        });
+        ritualCounter.textContent = `${doneCount} / ${dayRecord.rituals.length}`;
+      }
+
+      // Render Date Switcher state
+      function renderDateControls() {
+        const todayIST = getISTDateString();
+        datePicker.value = selectedDate;
+
+        if (selectedDate === todayIST) {
+          dateViewBadge.textContent = 'Today (IST)';
+          dateViewBadge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300';
+          btnTodayDate.classList.add('hidden');
+        } else if (selectedDate < todayIST) {
+          dateViewBadge.textContent = `Archive • ${selectedDate}`;
+          dateViewBadge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300';
+          btnTodayDate.classList.remove('hidden');
+        } else {
+          dateViewBadge.textContent = `Planned • ${selectedDate}`;
+          dateViewBadge.className =
+            'font-mono text-xs px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-300';
+          btnTodayDate.classList.remove('hidden');
+        }
+      }
+
+      // Main Render Loop
+      function render() {
+        renderDateControls();
+        const dayRecord = getCurrentDayRecord();
+        const tasks = dayRecord.tasks;
+        const buckets = ['top3', 'inbox', 'batch', 'youtube', 'wordpress', 'mba', 'personal'];
+
+        buckets.forEach((b) => {
+          const ul = document.getElementById(`list-${b}`);
+          ul.innerHTML = '';
+          const items = tasks.filter((t) => t.bucket === b);
+
+          items.sort((a, bItem) => Number(a.done) - Number(bItem.done));
+
+          const countEl = document.getElementById(`count-${b}`);
+          if (countEl) countEl.textContent = items.length;
+
+          if (items.length === 0) {
+            const empty = document.createElement('li');
+            empty.className =
+              'text-xs text-stone-400 dark:text-zinc-500 italic py-2.5 px-3 rounded-xl border border-dashed border-stone-200 dark:border-zinc-800 text-center';
+            empty.textContent =
+              b === 'top3'
+                ? 'No Top 3 priorities locked in yet. Promote up to 3 from Inbox.'
+                : b === 'inbox'
+                ? 'Inbox zero! Mind is clear.'
+                : 'No tasks routed here.';
+            ul.appendChild(empty);
+          } else {
+            items.forEach((task) => {
+              ul.appendChild(createTaskElement(task, b === 'top3'));
+            });
+          }
+        });
+
+        // Update Top 3 counter badge
+        const activeTop3 = getActiveTop3Count();
+        top3Counter.textContent = `${activeTop3} / 3 Active Slots`;
+        if (activeTop3 >= 3) {
+          top3Counter.className =
+            'font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300';
+        } else {
+          top3Counter.className =
+            'font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300';
+        }
+
+        // Update Overall Progress Bar
+        const total = tasks.length;
+        const completed = tasks.filter((t) => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        progressBadge.textContent = `${completed} / ${total} done`;
+        progressPercent.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+
+        // Update Live Markdown Preview
+        markdownPreview.textContent = generateMarkdown();
+        renderRituals();
+      }
+
+      // Cross-Date Archive Search
+      function runArchiveSearch(queryText) {
+        const q = queryText.trim().toLowerCase();
+        if (!q) {
+          archiveSearchPanel.classList.add('hidden');
+          btnClearSearch.classList.add('hidden');
+          return;
+        }
+
+        btnClearSearch.classList.remove('hidden');
+        archiveSearchPanel.classList.remove('hidden');
+        archiveSearchResults.innerHTML = '';
+
+        const matches = [];
+        const sortedDates = Object.keys(archiveState.days).sort().reverse();
+        sortedDates.forEach((dateStr) => {
+          const day = archiveState.days[dateStr];
+          if (!day || !Array.isArray(day.tasks)) return;
+          day.tasks.forEach((task) => {
+            if (task.text.toLowerCase().includes(q)) {
+              matches.push({ dateStr, task });
+            }
+          });
+        });
+
+        archiveSearchCount.textContent = `${matches.length} matching task${matches.length === 1 ? '' : 's'} across archive`;
+
+        if (matches.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'text-xs text-stone-500 dark:text-zinc-400 italic py-2';
+          li.textContent = `No tasks found matching "${queryText}".`;
+          archiveSearchResults.appendChild(li);
+          return;
+        }
+
+        matches.forEach(({ dateStr, task }) => {
+          const li = document.createElement('li');
+          li.className =
+            'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 dark:bg-zinc-950 border border-stone-200/80 dark:border-zinc-800';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0 flex-1';
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'flex flex-wrap items-center gap-1.5 mb-0.5';
+
+          const dateTag = document.createElement('span');
+          dateTag.className =
+            'font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-stone-200/80 dark:bg-zinc-800 text-stone-700 dark:text-zinc-300';
+          dateTag.textContent = dateStr;
+
+          const bucketTag = document.createElement('span');
+          bucketTag.className = 'font-mono text-[11px] text-stone-500 dark:text-zinc-400';
+          bucketTag.textContent = BUCKET_META[task.bucket]?.label || task.bucket;
+
+          const statusTag = document.createElement('span');
+          statusTag.className = task.done
+            ? 'font-mono text-[11px] text-emerald-600 dark:text-emerald-400'
+            : 'font-mono text-[11px] text-amber-600 dark:text-amber-400';
+          statusTag.textContent = task.done ? '✓ Done' : '• Pending';
+
+          metaRow.appendChild(dateTag);
+          metaRow.appendChild(bucketTag);
+          metaRow.appendChild(statusTag);
+
+          const titleEl = document.createElement('p');
+          titleEl.className = `text-xs sm:text-sm truncate ${
+            task.done ? 'line-through text-stone-400 dark:text-zinc-500' : 'font-medium'
+          }`;
+          titleEl.textContent = task.text;
+
+          left.appendChild(metaRow);
+          left.appendChild(titleEl);
+
+          const jumpBtn = document.createElement('button');
+          jumpBtn.type = 'button';
+          jumpBtn.className =
+            'px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-amber-500 hover:bg-amber-600 text-stone-950 transition shrink-0 cursor-pointer';
+          jumpBtn.textContent = 'Jump';
+          jumpBtn.addEventListener('click', () => {
+            selectedDate = dateStr;
+            render();
+            showToast(`Jumped to ${dateStr}`, 'info');
+          });
+
+          li.appendChild(left);
+          li.appendChild(jumpBtn);
+          archiveSearchResults.appendChild(li);
+        });
+      }
+
+      archiveSearchInput.addEventListener('input', (e) => runArchiveSearch(e.target.value));
+      btnClearSearch.addEventListener('click', () => {
+        archiveSearchInput.value = '';
+        runArchiveSearch('');
+      });
+
+      // Date Switcher Event Listeners
+      document.getElementById('btn-prev-date').addEventListener('click', () => {
+        selectedDate = shiftISTDate(selectedDate, -1);
+        render();
+      });
+
+      document.getElementById('btn-next-date').addEventListener('click', () => {
+        selectedDate = shiftISTDate(selectedDate, 1);
+        render();
+      });
+
+      datePicker.addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          render();
+        }
+      });
+
+      btnTodayDate.addEventListener('click', () => {
+        selectedDate = getISTDateString();
+        render();
+      });
+
+      // Capture Form Submit
+      captureForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addTask(taskInput.value, bucketSelect.value);
+        taskInput.value = '';
+        taskInput.focus();
+      });
+
+      // Global '/' shortcut to focus capture input
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === '/' &&
+          document.activeElement !== taskInput &&
+          !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
+        ) {
+          e.preventDefault();
+          taskInput.focus();
+        }
+      });
+
+      // Copy Handoff Buttons
+      document.getElementById('btn-copy-handoff').addEventListener('click', copyHandoffMarkdown);
+      document.getElementById('btn-copy-handoff-mini').addEventListener('click', copyHandoffMarkdown);
+      document.getElementById('btn-copy-preview').addEventListener('click', copyHandoffMarkdown);
+
+      // Export Full Multi-Date JSON Backup
+      function exportJSONBackup() {
+        try {
+          const istDateParts = getISTDateString();
+          const nowTs = Date.now();
+          archiveState.lastBackupAt = nowTs;
+          localStorage.setItem(BACKUP_META_KEY, String(nowTs));
+          saveArchive();
+          updateBackupBadge();
+
+          const payload = {
+            schemaVersion: 2,
+            exportedAt: new Date(nowTs).toISOString(),
+            exportedAtIST: istDateParts,
+            days: archiveState.days,
+          };
+
+          const blob = new Blob([JSON.stringify(payload, null, 2)], {
+            type: 'application/json',
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `daily-triage-archive-${istDateParts}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          showToast(`Exported full archive: daily-triage-archive-${istDateParts}.json`, 'success');
+        } catch (err) {
+          console.error('Export JSON failed:', err);
+          showToast('Failed to export JSON backup.', 'warn');
+        }
+      }
+
+      // Import JSON Backup (supports both v2 multi-day archive and legacy v1 single-board JSON)
+      function handleImportJSON(file) {
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (!parsed || typeof parsed !== 'object') {
+              throw new Error('Invalid JSON backup file.');
+            }
+
+            const validBuckets = Object.keys(BUCKET_META);
+            const sanitizeTaskList = (rawList) => {
+              let activeTop3 = 0;
+              return rawList.map((item, idx) => {
+                if (!item || typeof item !== 'object' || typeof item.text !== 'string' || !item.text.trim()) {
+                  throw new Error(`Invalid task entry at index ${idx}: missing text.`);
+                }
+                let bucket = validBuckets.includes(item.bucket) ? item.bucket : 'inbox';
+                const done = Boolean(item.done);
+                if (bucket === 'top3' && !done) {
+                  if (activeTop3 >= 3) {
+                    bucket = 'inbox';
+                  } else {
+                    activeTop3++;
+                  }
+                }
+                return {
+                  id: typeof item.id === 'string' && item.id ? item.id : `t_${Date.now()}_${idx}`,
+                  originId: typeof item.originId === 'string' ? item.originId : undefined,
+                  text: item.text.trim(),
+                  bucket,
+                  done,
+                  createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
+                  rolledFrom: typeof item.rolledFrom === 'string' ? item.rolledFrom : undefined,
+                  rolloverCount: typeof item.rolloverCount === 'number' ? item.rolloverCount : 0,
+                };
+              });
+            };
+
+            const sanitizeRituals = (rawRituals) => {
+              if (!Array.isArray(rawRituals) || rawRituals.length !== DEFAULT_RITUALS.length) {
+                return JSON.parse(JSON.stringify(DEFAULT_RITUALS));
+              }
+              return DEFAULT_RITUALS.map((defItem, idx) => ({
+                id: defItem.id,
+                text:
+                  typeof rawRituals[idx]?.text === 'string' && rawRituals[idx].text.trim()
+                    ? rawRituals[idx].text.trim()
+                    : defItem.text,
+                done: Boolean(rawRituals[idx]?.done),
+              }));
+            };
+
+            if (parsed.days && typeof parsed.days === 'object') {
+              const importedDays = {};
+              let totalTasks = 0;
+              Object.entries(parsed.days).forEach(([dateKey, dayObj]) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !dayObj || !Array.isArray(dayObj.tasks)) return;
+                const cleanTasks = sanitizeTaskList(dayObj.tasks);
+                totalTasks += cleanTasks.length;
+                importedDays[dateKey] = {
+                  tasks: cleanTasks,
+                  rituals: sanitizeRituals(dayObj.rituals),
+                  updatedAt: typeof dayObj.updatedAt === 'number' ? dayObj.updatedAt : Date.now(),
+                };
+              });
+
+              archiveState.days = { ...archiveState.days, ...importedDays };
+              ensureDayRecord(selectedDate);
+              saveArchive();
+              render();
+              showToast(`Restored ${Object.keys(importedDays).length} day(s) (${totalTasks} tasks) & synced!`, 'success');
+            } else if (Array.isArray(parsed.tasks)) {
+              // Legacy v1 single-board import into selectedDate
+              const cleanTasks = sanitizeTaskList(parsed.tasks);
+              archiveState.days[selectedDate] = {
+                tasks: cleanTasks,
+                rituals: sanitizeRituals(parsed.rituals),
+                updatedAt: Date.now(),
+              };
+              saveArchive();
+              render();
+              showToast(`Imported ${cleanTasks.length} tasks into ${selectedDate}!`, 'success');
+            } else {
+              throw new Error('Unrecognized backup format.');
+            }
+          } catch (err) {
+            console.error('Import JSON failed:', err);
+            showToast(err.message || 'Invalid JSON backup file.', 'warn');
+          }
+        };
+
+        reader.onerror = () => {
+          showToast('Unable to read the selected file.', 'warn');
+        };
+
+        reader.readAsText(file);
+      }
+
+      const importInput = document.getElementById('input-import-json');
+      document.getElementById('btn-export-json').addEventListener('click', exportJSONBackup);
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        importInput.value = '';
+        importInput.click();
+      });
+      importInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImportJSON(e.target.files[0]);
+        }
+      });
+
+      // Reset Day Modal Logic (operates on selectedDate only so historical archive stays intact)
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-day').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('btn-clear-completed').addEventListener('click', () => {
+        const dayRecord = getCurrentDayRecord();
+        dayRecord.tasks = dayRecord.tasks.filter((t) => !t.done);
+        dayRecord.rituals = JSON.parse(JSON.stringify(DEFAULT_RITUALS));
+        saveArchive();
+        render();
+        resetModal.classList.add('hidden');
+        showToast(`Cleared completed tasks on ${selectedDate}.`, 'success');
+      });
+      document.getElementById('btn-wipe-all').addEventListener('click', () => {
+        archiveState.days[selectedDate] = {
+          tasks: [],
+          rituals: JSON.parse(JSON.stringify(DEFAULT_RITUALS)),
+          updatedAt: Date.now(),
+        };
+        saveArchive();
+        render();
+        resetModal.classList.add('hidden');
+        showToast(`Wiped ${selectedDate} clean (other dates preserved).`, 'info');
+      });
+
+      // Load Sample Workflow Tasks into selectedDate
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        const dayRecord = getCurrentDayRecord();
+        const samples = [
+          { text: 'Finalize XISS SOP draft & verify word count', bucket: 'top3', done: false, rolloverCount: 0 },
+          { text: 'Export & review 4K B-roll timeline cut', bucket: 'top3', done: false, rolloverCount: 0 },
+          { text: 'Fix staging CSS header padding on mobile', bucket: 'wordpress', done: false, rolloverCount: 3, rolledFrom: shiftISTDate(selectedDate, -3) },
+          { text: 'Draft 3 thumbnail title hooks for next upload', bucket: 'youtube', done: false, rolloverCount: 0 },
+          { text: 'Shortlist XAT/CMAT mock analysis notes', bucket: 'mba', done: false, rolloverCount: 0 },
+          { text: 'Pay broadband bill & renew domain', bucket: 'batch', done: false, rolloverCount: 0 },
+          { text: 'Sync Dec 2026 expenses & Application 2027 Keep notes', bucket: 'personal', done: false, rolloverCount: 0 },
+          { text: 'Check festival coverage script outline', bucket: 'inbox', done: false, rolloverCount: 0 },
+        ];
+        samples.forEach((s) => {
+          dayRecord.tasks.push({
+            id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            text: s.text,
+            bucket: s.bucket,
+            done: s.done,
+            createdAt: Date.now(),
+            rolloverCount: s.rolloverCount,
+            rolledFrom: s.rolledFrom,
+          });
+        });
+        saveArchive();
+        render();
+        showToast(`Loaded sample PARA & daily triage tasks for ${selectedDate}.`, 'success');
+      });
+
+      // Initialize App
+      initTheme();
+      loadLocalArchive();
+      performAutoRolloverIfNeeded();
+      updateISTClock();
+      updateBackupBadge();
+      setInterval(updateISTClock, 30000);
+      render();
+      initFirebaseCloudSync();
+    })();
+  </script>
+</body>
+</html>
