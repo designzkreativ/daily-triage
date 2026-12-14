@@ -1,29 +1,32 @@
-### Systems Builder — Zero-Plugin Web Architecture & Deterministic Media Automation
+# Daily Triage
 
-I build lean, self-contained software across web publishing, automated video/image pipelines, and local-first productivity tools—favoring deterministic execution and zero external bloat over heavy frameworks.
+A lightweight, local-first daily capture and task triage web app built with zero external dependencies. Designed for IST datewise planning, Top-3 priority enforcement, automatic rollover tracking, and 11:00 PM PARA handoff digests.
 
----
-
-### Core Focus Areas
-
-- **Zero-Plugin WordPress FSE Architecture:** Custom multilingual block themes (`theme.json`, native Gutenberg block patterns, strict PHP sanitization/escaping, and URL-based language switching without translation plugins).
-- **Deterministic Media & Subtitle Pipelines:** Windows 11 CLI workflows combining Python (`Pillow`, `numpy`), `ffmpeg` (NVENC), `yt-dlp`, and Whisper (`silero_v4_fw`) for automated 4:5 / 9:16 social video packaging, custom graphic compositing, and multi-language `.srt` localization.
-- **Zero-Dependency Static Web Apps:** Vanilla HTML, CSS, and JavaScript applications deployed on GitHub Pages with offline-first state management and strict responsive layouts.
+**Live App:** [https://designzkreativ.github.io/daily-triage/](https://designzkreativ.github.io/daily-triage/)
 
 ---
 
-### Featured Projects
+## Key Features
 
-| Project | Stack | Focus |
-| :--- | :--- | :--- |
-| **[daily-triage](https://github.com/designzkreativ/daily-triage)** | `HTML` · `CSS` · `Vanilla JS` | Local-first IST daily task capture, Top-3 priority cap, automatic rollover tracking, and 11:00 PM PARA digest routing ([Live App](https://designzkreativ.github.io/daily-triage/)). |
-| **kriyayogajagat-fse** *(Private/Theme)* | `WordPress FSE` · `PHP` · `theme.json` | Zero-plugin trilingual (EN/NL/DE) block theme with universal post templates and hybrid translation switching. |
-| **Media & Subtitle Automation Suite** | `Python 3.12` · `Pillow` · `numpy` · `ffmpeg` | CLI batch renderers for 1080×1350 WhatsApp video cards, radial portrait vignettes, and multi-language `.srt` subtitle preparation. |
+- **Top-3 Daily Priority Cap:** Enforces focus by limiting active daily priorities to three high-leverage items.
+- **PARA Category Routing:** Routes tasks directly into `Capture Inbox`, `Quick Batch (<10m)`, `YouTube`, `WordPress`, `MBA 2027`, and `Personal/Errands`.
+- **IST Datewise Logs & Automatic Rollover:** Tracks tasks by Indian Standard Time (`Asia/Kolkata`), rolls over unfinished items automatically, and highlights stale tasks carried forward for 3+ days.
+- **Cross-Date Search & Date Switcher:** Inspect past logs or search across historical entries directly in the browser.
+- **Local-First Backup & Portability:** Stores state in `localStorage` with one-click JSON export/import and a 7-day backup reminder badge—no cloud account or database required.
+- **11:00 PM IST Digest Export:** Formats active and completed items into a structured daily digest ready for Second Brain synchronization.
 
 ---
 
-### Technical Stack
+## Architecture & Principles
 
-- **Web & CMS:** WordPress Full Site Editing (FSE), PHP 8+, HTML5, Modern CSS, Vanilla JavaScript, GitHub Pages
-- **Media & Automation:** Python 3.12 (`Pillow`, `numpy`), `ffmpeg`, `yt-dlp`, Whisper GPU transcription, PowerShell CLI
-- **Principles:** Zero-dependency static builds · Fail-fast validation · Explicit UTF-8 & path safety · No AI-altered portraits
+- **Zero Dependencies:** Pure semantic HTML5, modern CSS, and vanilla ES6+ JavaScript (`index.html` / static assets). No build step, bundler, or third-party runtime.
+- **Offline-Ready:** Runs directly in any modern desktop or mobile browser and hosts cleanly on GitHub Pages.
+- **Data Ownership:** All task data remains in local browser storage unless explicitly exported via JSON.
+
+---
+
+## Local Usage
+
+1. Clone or download this repository:
+   ```bash
+   git clone [https://github.com/designzkreativ/daily-triage.git](https://github.com/designzkreativ/daily-triage.git)
