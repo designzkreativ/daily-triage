@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Capture &amp; Triage — Local PARA Board</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% Self-Contained, Zero External CDNs)
+       ========================================================================== */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F2EE;
+      --bg-hover: #EAE8E1;
+      --border-color: #E2E0D8;
+      --border-strong: #C9C6BC;
+      --text-primary: #1C1B18;
+      --text-secondary: #57544D;
+      --text-muted: #7C786E;
+      --accent-primary: #1C1B18;
+      --accent-primary-text: #FAF9F6;
+      --accent-amber-bg: #FEF3C7;
+      --accent-amber-border: #F59E0B;
+      --accent-amber-text: #92400E;
+      --accent-green-bg: #DCFCE7;
+      --accent-green-text: #166534;
+      --accent-red-bg: #FEE2E2;
+      --accent-red-text: #991B1B;
+      --accent-blue-bg: #E0F2FE;
+      --accent-blue-text: #075985;
+      --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.05);
+      --shadow-md: 0 6px 20px rgba(28, 27, 24, 0.12);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color-scheme: light;
+    }
+
+    html.dark {
+      --bg-page: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #273449;
+      --bg-hover: #334155;
+      --border-color: #334155;
+      --border-strong: #475569;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-primary: #F8FAFC;
+      --accent-primary-text: #0F172A;
+      --accent-amber-bg: rgba(245, 158, 11, 0.16);
+      --accent-amber-border: #F59E0B;
+      --accent-amber-text: #FCD34D;
+      --accent-green-bg: rgba(34, 197, 94, 0.16);
+      --accent-green-text: #86EFAC;
+      --accent-red-bg: rgba(239, 68, 68, 0.16);
+      --accent-red-text: #FCA5A5;
+      --accent-blue-bg: rgba(56, 189, 248, 0.16);
+      --accent-blue-text: #7DD3FC;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+      transition: background-color 0.15s ease, color 0.15s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 0;
+    }
+
+    /* ==========================================================================
+       3. HEADER & TOOLBAR
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.3rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .pill-amber {
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber-text);
+      border-color: transparent;
+    }
+
+    .pill-green {
+      background: var(--accent-green-bg);
+      color: var(--accent-green-text);
+      border-color: transparent;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-text);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--accent-primary);
+    }
+
+    .btn-amber {
+      background: #F59E0B;
+      color: #1C1B18;
+      border-color: #D97706;
+    }
+
+    .btn-amber:hover {
+      background: #D97706;
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    /* ==========================================================================
+       4. DATE NAVIGATOR & CROSS-DATE SEARCH BAR
+       ========================================================================== */
+    .nav-search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .date-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .date-input {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-results-panel {
+      margin-bottom: 0.85rem;
+      border-color: var(--accent-amber-border);
+    }
+
+    .search-results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.78rem;
+    }
+
+    .search-results-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       5. PROGRESS BAR & ZERO-FRICTION CAPTURE BAR
+       ========================================================================== */
+    .progress-card {
+      margin-bottom: 0.85rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #10B981;
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .capture-card {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .capture-form {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .capture-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.95rem;
+      padding: 0.35rem 0;
+      outline: none;
+    }
+
+    .capture-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .select-control {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    /* Inline Top 3 Cap Warning Banner */
+    .cap-notice {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-md);
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber-text);
+      border: 1px solid var(--accent-amber-border);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* ==========================================================================
+       6. BOARD LAYOUT: TOP 3 + INBOX/QUICK BATCH + PARA BUCKETS
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .top3-card {
+      border: 2px solid var(--accent-amber-border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      margin: 0.45rem 0 0.7rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .para-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .para-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ==========================================================================
+       7. TASK ITEMS & CONTROLS
+       ========================================================================== */
+    .task-list {
+      list-style: none;
+      margin: 0.65rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .empty-state {
+      padding: 0.85rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: 22px 1fr auto;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .task-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .task-item.stale {
+      border-color: var(--accent-amber-border);
+      background: var(--accent-amber-bg);
+    }
+
+    .task-item.done {
+      opacity: 0.62;
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #10B981;
+      margin: 0;
+    }
+
+    .task-body {
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .task-text {
+      font-size: 0.86rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .stale-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--radius-pill);
+      background: #F59E0B;
+      color: #1C1B18;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .bucket-select {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      cursor: pointer;
+      max-width: 122px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.promote-active {
+      color: #D97706;
+      border-color: var(--accent-amber-border);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--accent-red-bg);
+      color: var(--accent-red-text);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       8. 11:00 PM IST SYNC CHECKLIST
+       ========================================================================== */
+    .ritual-grid {
+      list-style: none;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .ritual-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .ritual-item.checked {
+      opacity: 0.68;
+      text-decoration: line-through;
+    }
+
+    /* ==========================================================================
+       9. MODAL (PARA MARKDOWN HANDOFF) & TOAST BANNER
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .handoff-textarea {
+      width: 100%;
+      min-height: 280px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+      right: 1.1rem;
+      z-index: 60;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: var(--accent-primary-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      max-width: 360px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       10. MOBILE-FIRST RESPONSIVE ADJUSTMENTS (< 640px)
+       ========================================================================== */
+    @media (max-width: 639px) {
+      input[type="text"],
+      input[type="search"],
+      input[type="date"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+
+      .toolbar .btn,
+      .toolbar label.btn {
+        width: 100%;
+        min-height: 44px;
+      }
+
+      .toolbar .theme-btn {
+        grid-column: 1 / -1;
+      }
+
+      .nav-search-grid,
+      .main-grid,
+      .para-grid,
+      .ritual-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .date-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .date-controls .btn,
+      .date-controls .date-input {
+        min-height: 42px;
+      }
+
+      .capture-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .capture-actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        width: 100%;
+      }
+
+      .capture-actions .select-control,
+      .capture-actions .btn {
+        min-height: 44px;
+      }
+
+      .task-item {
+        grid-template-columns: 22px 1fr;
+        align-items: flex-start;
+      }
+
+      .task-actions {
+        grid-column: 2 / 3;
+        justify-content: flex-end;
+        margin-top: 0.25rem;
+      }
+
+      .bucket-select {
+        flex: 1;
+        max-width: none;
+        min-height: 36px;
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+      }
+
+      .toast {
+        left: 1rem;
+        right: 1rem;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div>
+        <div class="title-row">
+          <h1 class="app-title">Daily Capture &amp; Triage</h1>
+          <span id="ist-clock-pill" class="pill">IST Ready</span>
+          <span id="backup-badge" class="pill">Backup: Checking...</span>
+        </div>
+        <p class="subtitle">100% local offline board &rarr; Top 3 non-negotiables &rarr; PARA project handoff.</p>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-theme" type="button" class="btn theme-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+
+        <button id="btn-export-json" type="button" class="btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export JSON</span>
+        </button>
+
+        <label for="input-import-json" class="btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Import JSON</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <button id="btn-open-handoff" type="button" class="btn btn-amber">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+          <span>PARA Handoff</span>
+        </button>
+
+        <button id="btn-clear-done" type="button" class="btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span>Clear Done</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- IST Date Switcher & Cross-Date Search -->
+    <section class="nav-search-grid">
+      <div class="card date-nav">
+        <div class="date-controls">
+          <button id="btn-prev-date" type="button" class="btn btn-sm">&lsaquo; Prev</button>
+          <input id="date-picker" type="date" aria-label="Select IST date" class="date-input" />
+          <button id="btn-next-date" type="button" class="btn btn-sm">Next &rsaquo;</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.4rem;">
+          <span id="date-status-pill" class="pill pill-green">Today (IST)</span>
+          <button id="btn-jump-today" type="button" class="btn btn-sm btn-amber hidden">Today</button>
+        </div>
+      </div>
+
+      <div class="card search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="search" placeholder="Search tasks across all saved IST dates..." class="search-input" />
+        <button id="btn-clear-search" type="button" class="btn btn-sm hidden">Clear</button>
+      </div>
+    </section>
+
+    <!-- Cross-Date Search Results -->
+    <section id="search-results-panel" class="card search-results-panel hidden">
+      <div class="search-results-header">
+        <strong id="search-results-count">0 matching tasks</strong>
+        <span style="color:var(--text-muted);">Click Jump to open that IST date</span>
+      </div>
+      <ul id="search-results-list" class="search-results-list"></ul>
+    </section>
+
+    <!-- Daily Progress Bar -->
+    <section class="card progress-card">
+      <div class="progress-header">
+        <span>Daily Execution Progress</span>
+        <span id="progress-label" style="font-family:var(--font-mono);">0 / 0 completed (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Quick Capture Bar -->
+    <section class="card capture-card">
+      <form id="capture-form" class="capture-form">
+        <span class="kbd-hint">/</span>
+        <input
+          id="capture-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Action verb + object (e.g., Verify XIM fee receipt, Render Rourkela clip)..."
+          class="capture-input"
+        />
+        <div class="capture-actions">
+          <select id="capture-bucket" aria-label="Target bucket" class="select-control">
+            <option value="inbox">Capture Inbox</option>
+            <option value="top3">Top 3 Non-Negotiables</option>
+            <option value="quick">Quick Batch (&lt;10m)</option>
+            <option value="youtube">YouTube (handoff-youtube)</option>
+            <option value="wordpress">WordPress (handoff-wordpress)</option>
+            <option value="mba">MBA 2027 (handoff-mba)</option>
+            <option value="personal">Personal / Errands</option>
+          </select>
+          <button type="submit" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Task</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Inline Top 3 Limit Notice -->
+      <div id="top3-cap-notice" class="cap-notice hidden">
+        <span id="top3-cap-text">Top 3 Non-Negotiables already has 3 active tasks.</span>
+        <div style="display:flex; gap:0.4rem;">
+          <button id="btn-cap-add-inbox" type="button" class="btn btn-sm btn-primary">Add to Capture Inbox Instead</button>
+          <button id="btn-cap-dismiss" type="button" class="btn btn-sm">Dismiss</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Board: Top 3 Non-Negotiables + Capture Inbox & Quick Batch -->
+    <main class="main-grid">
+      <!-- Top 3 Non-Negotiables -->
+      <section class="card top3-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="dot" style="background:#F59E0B;"></span>
+            <h2 class="section-title">Top 3 Non-Negotiables</h2>
+          </div>
+          <span id="top3-counter" class="pill pill-amber">0 / 3 active</span>
+        </div>
+        <p class="section-sub">Hard-capped at 3 active tasks to prevent list paralysis. Complete or demote one before adding a 4th.</p>
+        <ul id="list-top3" class="task-list"></ul>
+      </section>
+
+      <!-- Capture Inbox & Quick Batch -->
+      <div class="stack-col">
+        <section class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#0EA5E9;"></span>
+              <h2 class="section-title">Capture Inbox</h2>
+            </div>
+            <span id="count-inbox" class="pill">0</span>
+          </div>
+          <p class="section-sub">Zero-friction brain dump. Route items into Top 3, Quick Batch, or PARA handoff buckets.</p>
+          <ul id="list-inbox" class="task-list"></ul>
+        </section>
+
+        <section class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#10B981;"></span>
+              <h2 class="section-title">Quick Batch (&lt;10m)</h2>
+            </div>
+            <span id="count-quick" class="pill">0</span>
+          </div>
+          <p class="section-sub">2-minute replies, receipt checks, and quick tweaks to knock out in one focused batch.</p>
+          <ul id="list-quick" class="task-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- PARA Project Routing Grid -->
+    <section>
+      <div class="para-section-label">
+        <span>PARA Project Handoff Buckets</span>
+        <span>Export via PARA Handoff at 11:00 PM IST</span>
+      </div>
+
+      <div class="para-grid">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#F43F5E;"></span>
+              <h3 class="section-title">YouTube <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:400; color:var(--text-muted);">(handoff-youtube)</span></h3>
+            </div>
+            <span id="count-youtube" class="pill">0</span>
+          </div>
+          <ul id="list-youtube" class="task-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#6366F1;"></span>
+              <h3 class="section-title">WordPress <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:400; color:var(--text-muted);">(handoff-wordpress)</span></h3>
+            </div>
+            <span id="count-wordpress" class="pill">0</span>
+          </div>
+          <ul id="list-wordpress" class="task-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#8B5CF6;"></span>
+              <h3 class="section-title">MBA 2027 <span style="font-family:var(--font-mono); font-size:0.74rem; font-weight:400; color:var(--text-muted);">(handoff-mba)</span></h3>
+            </div>
+            <span id="count-mba" class="pill">0</span>
+          </div>
+          <ul id="list-mba" class="task-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="dot" style="background:#14B8A6;"></span>
+              <h3 class="section-title">Personal / Errands</h3>
+            </div>
+            <span id="count-personal" class="pill">0</span>
+          </div>
+          <ul id="list-personal" class="task-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11:00 PM IST Daily Sync Checklist -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">11:00 PM IST Daily Sync Checklist</h2>
+          <p class="section-sub" style="margin:0.2rem 0 0;">Sweep active Keep notes and route deliverables into Second Brain before midnight IST.</p>
+        </div>
+        <span id="ritual-counter" class="pill">0 / 5 completed</span>
+      </div>
+      <ul id="ritual-list" class="ritual-grid"></ul>
+    </section>
+  </div>
+
+  <!-- PARA Markdown Handoff Modal -->
+  <div id="handoff-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="handoff-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="handoff-modal-title" class="modal-title">PARA Markdown Handoff — <span id="handoff-date-label"></span></h2>
+        <button id="btn-close-handoff" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">
+        Copy this formatted summary into your matching <code>handoff-*</code> Google Docs or Second Brain logs.
+      </p>
+      <textarea id="handoff-textarea" class="handoff-textarea" readonly></textarea>
+      <div class="modal-footer">
+        <button id="btn-copy-handoff" type="button" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy Markdown</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. CONSTANTS & STORAGE KEYS
+         ======================================================================== */
+      const STORAGE_KEY = 'daily_triage_archive_v1';
+      const THEME_KEY = 'daily_triage_theme_v1';
+
+      const BUCKETS = [
+        { id: 'top3', label: 'Top 3 Non-Negotiables', short: 'Top 3' },
+        { id: 'inbox', label: 'Capture Inbox', short: 'Inbox' },
+        { id: 'quick', label: 'Quick Batch (<10m)', short: 'Quick (<10m)' },
+        { id: 'youtube', label: 'YouTube (handoff-youtube)', short: 'YouTube' },
+        { id: 'wordpress', label: 'WordPress (handoff-wordpress)', short: 'WordPress' },
+        { id: 'mba', label: 'MBA 2027 (handoff-mba)', short: 'MBA 2027' },
+        { id: 'personal', label: 'Personal / Errands', short: 'Personal' },
+      ];
+
+      const DEFAULT_RITUALS = [
+        { id: 'keep_expenses', label: 'Sync Keep "Dec 2026 expenses" → Household Ledger' },
+        { id: 'keep_grocery', label: 'Sync Keep "December Grocery List" → Price Book' },
+        { id: 'keep_mba', label: 'Sync Keep "Application 2027" & "Funds 2026-27" → MBA Tracker' },
+        { id: 'para_handoff', label: 'Copy PARA Handoff Markdown → handoff-* Google Docs' },
+        { id: 'triage_inbox', label: 'Clear Capture Inbox & set tomorrow’s Top 3' },
+      ];
+
+      /* ========================================================================
+         2. IST DATE UTILITIES (Asia/Kolkata, YYYY-MM-DD)
+         ======================================================================== */
+      function getISTDateString(dateObj = new Date()) {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(dateObj);
+      }
+
+      function getISTTimeString(dateObj = new Date()) {
+        return new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        }).format(dateObj);
+      }
+
+      function shiftDateString(yyyyMmDd, deltaDays) {
+        const [y, m, d] = yyyyMmDd.split('-').map(Number);
+        const utc = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        return utc.toISOString().slice(0, 10);
+      }
+
+      function daysBetween(startYmd, endYmd) {
+        const [y1, m1, d1] = startYmd.split('-').map(Number);
+        const [y2, m2, d2] = endYmd.split('-').map(Number);
+        const msPerDay = 86400000;
+        return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / msPerDay);
+      }
+
+      function generateId() {
+        return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      /* ========================================================================
+         3. LOCAL STORAGE & ROLLOVER ENGINE
+         ======================================================================== */
+      let state = loadState();
+      let activeDate = getISTDateString();
+      let pendingOverflowTask = null;
+      let toastTimer = null;
+
+      function createEmptyDay(dateStr) {
+        return {
+          date: dateStr,
+          tasks: [],
+          rituals: DEFAULT_RITUALS.map((r) => ({ ...r, done: false })),
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && parsed.days) {
+              return {
+                version: 1,
+                lastBackupDate: parsed.lastBackupDate || null,
+                days: parsed.days,
+              };
+            }
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+        }
+        return {
+          version: 1,
+          lastBackupDate: null,
+          days: {},
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Storage quota warning: please Export JSON backup.');
+        }
+      }
+
+      /**
+       * Ensures `todayIST` exists in `state.days`. If it does not yet exist and an
+       * earlier IST day has unfinished tasks, automatically carries them forward
+       * while enforcing the Top 3 active cap (excess Top 3 items route to Inbox).
+       */
+      function ensureTodayWithRollover() {
+        const todayIST = getISTDateString();
+        if (state.days[todayIST]) {
+          // Ensure ritual list exists if migrated
+          if (!Array.isArray(state.days[todayIST].rituals) || state.days[todayIST].rituals.length === 0) {
+            state.days[todayIST].rituals = DEFAULT_RITUALS.map((r) => ({ ...r, done: false }));
+          }
+          return;
+        }
+
+        const newDay = createEmptyDay(todayIST);
+        const priorDates = Object.keys(state.days)
+          .filter((d) => d < todayIST)
+          .sort();
+
+        if (priorDates.length > 0) {
+          const latestPriorDate = priorDates[priorDates.length - 1];
+          const priorDay = state.days[latestPriorDate];
+          const unfinished = (priorDay && Array.isArray(priorDay.tasks) ? priorDay.tasks : []).filter(
+            (t) => !t.done
+          );
+
+          const elapsedDays = Math.max(1, daysBetween(latestPriorDate, todayIST));
+          let activeTop3Count = 0;
+
+          unfinished.forEach((task) => {
+            let targetBucket = task.bucket || 'inbox';
+            if (targetBucket === 'top3') {
+              if (activeTop3Count < 3) {
+                activeTop3Count += 1;
+              } else {
+                targetBucket = 'inbox';
+              }
+            }
+            newDay.tasks.push({
+              id: generateId(),
+              text: task.text,
+              bucket: targetBucket,
+              done: false,
+              rolledDays: (Number(task.rolledDays) || 0) + elapsedDays,
+              createdAt: task.createdAt || latestPriorDate,
+            });
+          });
+        }
+
+        state.days[todayIST] = newDay;
+        saveState();
+      }
+
+      function getDayRecord(dateStr) {
+        if (!state.days[dateStr]) {
+          state.days[dateStr] = createEmptyDay(dateStr);
+          saveState();
+        }
+        return state.days[dateStr];
+      }
+
+      /* ========================================================================
+         4. UI HELPERS & NOTIFICATIONS
+         ======================================================================== */
+      function showToast(message) {
+        const toastEl = document.getElementById('toast');
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 3000);
+      }
+
+      function updateClockAndBackupBadge() {
+        const now = new Date();
+        const todayIST = getISTDateString(now);
+        const timeIST = getISTTimeString(now);
+        document.getElementById('ist-clock-pill').textContent = `${todayIST} • ${timeIST} IST`;
+
+        const badge = document.getElementById('backup-badge');
+        if (!state.lastBackupDate) {
+          badge.textContent = 'Backup Due (7d+)';
+          badge.className = 'pill pill-amber';
+        } else {
+          const age = daysBetween(state.lastBackupDate, todayIST);
+          if (age >= 7) {
+            badge.textContent = `Backup Due (${age}d ago)`;
+            badge.className = 'pill pill-amber';
+          } else {
+            badge.textContent = age === 0 ? 'Backup: Today' : `Backup: ${age}d ago`;
+            badge.className = 'pill pill-green';
+          }
+        }
+      }
+
+      /* ========================================================================
+         5. TASK OPERATIONS
+         ======================================================================== */
+      function getActiveTop3Count(day) {
+        return day.tasks.filter((t) => t.bucket === 'top3' && !t.done).length;
+      }
+
+      function addTask(text, bucket) {
+        const cleanText = text.trim();
+        if (!cleanText) return;
+
+        const day = getDayRecord(activeDate);
+        if (bucket === 'top3' && getActiveTop3Count(day) >= 3) {
+          pendingOverflowTask = cleanText;
+          document.getElementById('top3-cap-text').textContent =
+            `Top 3 Non-Negotiables already has 3 active tasks. Finish or demote one first, or route "${cleanText}" to Capture Inbox.`;
+          document.getElementById('top3-cap-notice').classList.remove('hidden');
+          return;
+        }
+
+        day.tasks.unshift({
+          id: generateId(),
+          text: cleanText,
+          bucket,
+          done: false,
+          rolledDays: 0,
+          createdAt: activeDate,
+        });
+
+        saveState();
+        hideCapNotice();
+        renderAll();
+      }
+
+      function hideCapNotice() {
+        pendingOverflowTask = null;
+        document.getElementById('top3-cap-notice').classList.add('hidden');
+      }
+
+      function toggleTaskDone(taskId) {
+        const day = getDayRecord(activeDate);
+        const task = day.tasks.find((t) => t.id === taskId);
+        if (!task) return;
+
+        // If unchecking a completed Top 3 task when 3 active Top 3 already exist, route to Inbox
+        if (task.done && task.bucket === 'top3' && getActiveTop3Count(day) >= 3) {
+          task.done = false;
+          task.bucket = 'inbox';
+          showToast('Top 3 is full (3/3) — restored task to Capture Inbox.');
+        } else {
+          task.done = !task.done;
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function moveTaskBucket(taskId, newBucket) {
+        const day = getDayRecord(activeDate);
+        const task = day.tasks.find((t) => t.id === taskId);
+        if (!task || task.bucket === newBucket) return;
+
+        if (newBucket === 'top3' && !task.done && getActiveTop3Count(day) >= 3) {
+          showToast('Top 3 is capped at 3 active tasks. Finish or demote one first.');
+          renderAll();
+          return;
+        }
+
+        task.bucket = newBucket;
+        saveState();
+        renderAll();
+      }
+
+      function togglePromoteTop3(taskId) {
+        const day = getDayRecord(activeDate);
+        const task = day.tasks.find((t) => t.id === taskId);
+        if (!task) return;
+
+        if (task.bucket === 'top3') {
+          task.bucket = 'inbox';
+        } else {
+          if (!task.done && getActiveTop3Count(day) >= 3) {
+            showToast('Top 3 already has 3 active tasks.');
+            return;
+          }
+          task.bucket = 'top3';
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function deleteTask(taskId) {
+        const day = getDayRecord(activeDate);
+        day.tasks = day.tasks.filter((t) => t.id !== taskId);
+        saveState();
+        renderAll();
+      }
+
+      function clearCompletedTasks() {
+        const day = getDayRecord(activeDate);
+        const before = day.tasks.length;
+        day.tasks = day.tasks.filter((t) => !t.done);
+        const removed = before - day.tasks.length;
+        saveState();
+        renderAll();
+        showToast(removed > 0 ? `Cleared ${removed} completed task(s).` : 'No completed tasks to clear.');
+      }
+
+      function toggleRitual(ritualId) {
+        const day = getDayRecord(activeDate);
+        const item = day.rituals.find((r) => r.id === ritualId);
+        if (!item) return;
+        item.done = !item.done;
+        saveState();
+        renderRituals();
+      }
+
+      /* ========================================================================
+         6. RENDERING PIPELINE
+         ======================================================================== */
+      function renderAll() {
+        const todayIST = getISTDateString();
+        const datePicker = document.getElementById('date-picker');
+        datePicker.value = activeDate;
+
+        const statusPill = document.getElementById('date-status-pill');
+        const jumpTodayBtn = document.getElementById('btn-jump-today');
+
+        if (activeDate === todayIST) {
+          statusPill.textContent = 'Today (IST)';
+          statusPill.className = 'pill pill-green';
+          jumpTodayBtn.classList.add('hidden');
+        } else if (activeDate < todayIST) {
+          statusPill.textContent = 'Past Archive';
+          statusPill.className = 'pill';
+          jumpTodayBtn.classList.remove('hidden');
+        } else {
+          statusPill.textContent = 'Future Plan';
+          statusPill.className = 'pill pill-amber';
+          jumpTodayBtn.classList.remove('hidden');
+        }
+
+        const day = getDayRecord(activeDate);
+
+        // Progress bar
+        const total = day.tasks.length;
+        const completed = day.tasks.filter((t) => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+        document.getElementById('progress-label').textContent = `${completed} / ${total} completed (${pct}%)`;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+
+        // Top 3 counter
+        const activeTop3 = getActiveTop3Count(day);
+        document.getElementById('top3-counter').textContent = `${activeTop3} / 3 active`;
+
+        // Render each bucket
+        BUCKETS.forEach((bucket) => {
+          const listEl = document.getElementById(`list-${bucket.id}`);
+          const countEl = document.getElementById(`count-${bucket.id}`);
+          const items = day.tasks
+            .filter((t) => t.bucket === bucket.id)
+            .sort((a, b) => Number(a.done) - Number(b.done));
+
+          if (countEl) {
+            countEl.textContent = String(items.length);
+          }
+
+          listEl.innerHTML = '';
+          if (items.length === 0) {
+            const empty = document.createElement('li');
+            empty.className = 'empty-state';
+            empty.textContent =
+              bucket.id === 'top3'
+                ? 'No Top 3 priorities pinned yet. Promote your 3 non-negotiables.'
+                : 'No tasks in this bucket.';
+            listEl.appendChild(empty);
+            return;
+          }
+
+          items.forEach((task) => {
+            listEl.appendChild(createTaskElement(task));
+          });
+        });
+
+        renderRituals();
+        updateClockAndBackupBadge();
+
+        // Re-run search if active
+        const searchVal = document.getElementById('search-input').value.trim();
+        if (searchVal) {
+          renderSearchResults(searchVal);
+        }
+      }
+
+      function createTaskElement(task) {
+        const li = document.createElement('li');
+        const isStale = !task.done && (Number(task.rolledDays) || 0) >= 3;
+        li.className = `task-item${task.done ? ' done' : ''}${isStale ? ' stale' : ''}`;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'task-checkbox';
+        checkbox.checked = Boolean(task.done);
+        checkbox.setAttribute('aria-label', `Mark "${task.text}" complete`);
+        checkbox.addEventListener('change', () => toggleTaskDone(task.id));
+
+        const body = document.createElement('div');
+        body.className = 'task-body';
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'task-text';
+        textSpan.textContent = task.text;
+        body.appendChild(textSpan);
+
+        if (isStale) {
+          const badge = document.createElement('span');
+          badge.className = 'stale-badge';
+          badge.textContent = `Rolled ${task.rolledDays}d+`;
+          badge.title = 'Carried forward 3 or more days — finish, break down, or delete';
+          body.appendChild(badge);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        // Promote/Demote Star Button
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.className = `icon-btn${task.bucket === 'top3' ? ' promote-active' : ''}`;
+        starBtn.title = task.bucket === 'top3' ? 'Demote from Top 3' : 'Promote to Top 3';
+        starBtn.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="' +
+          (task.bucket === 'top3' ? 'currentColor' : 'none') +
+          '" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+        starBtn.addEventListener('click', () => togglePromoteTop3(task.id));
+
+        // Bucket Mover Select
+        const select = document.createElement('select');
+        select.className = 'bucket-select';
+        select.setAttribute('aria-label', 'Move task to bucket');
+        BUCKETS.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = b.short;
+          if (b.id === task.bucket) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', (e) => moveTaskBucket(task.id, e.target.value));
+
+        // Delete Button
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn danger';
+        delBtn.title = 'Delete task';
+        delBtn.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+        delBtn.addEventListener('click', () => deleteTask(task.id));
+
+        actions.appendChild(starBtn);
+        actions.appendChild(select);
+        actions.appendChild(delBtn);
+
+        li.appendChild(checkbox);
+        li.appendChild(body);
+        li.appendChild(actions);
+        return li;
+      }
+
+      function renderRituals() {
+        const day = getDayRecord(activeDate);
+        const listEl = document.getElementById('ritual-list');
+        const counterEl = document.getElementById('ritual-counter');
+
+        const doneCount = day.rituals.filter((r) => r.done).length;
+        counterEl.textContent = `${doneCount} / ${day.rituals.length} completed`;
+
+        listEl.innerHTML = '';
+        day.rituals.forEach((ritual) => {
+          const li = document.createElement('li');
+          li.className = `ritual-item${ritual.done ? ' checked' : ''}`;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'task-checkbox';
+          cb.checked = Boolean(ritual.done);
+          cb.addEventListener('change', () => toggleRitual(ritual.id));
+
+          const span = document.createElement('span');
+          span.textContent = ritual.label;
+
+          li.appendChild(cb);
+          li.appendChild(span);
+          li.addEventListener('click', (e) => {
+            if (e.target !== cb) {
+              toggleRitual(ritual.id);
+            }
+          });
+          listEl.appendChild(li);
+        });
+      }
+
+      /* ========================================================================
+         7. CROSS-DATE ARCHIVE SEARCH
+         ======================================================================== */
+      function renderSearchResults(query) {
+        const panel = document.getElementById('search-results-panel');
+        const listEl = document.getElementById('search-results-list');
+        const countEl = document.getElementById('search-results-count');
+        const clearBtn = document.getElementById('btn-clear-search');
+
+        const q = query.trim().toLowerCase();
+        if (!q) {
+          panel.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+          return;
+        }
+
+        clearBtn.classList.remove('hidden');
+        const matches = [];
+        const sortedDates = Object.keys(state.days).sort().reverse();
+
+        sortedDates.forEach((dateStr) => {
+          const day = state.days[dateStr];
+          if (!day || !Array.isArray(day.tasks)) return;
+          day.tasks.forEach((task) => {
+            if (task.text.toLowerCase().includes(q)) {
+              matches.push({ dateStr, task });
+            }
+          });
+        });
+
+        countEl.textContent = `${matches.length} matching task${matches.length === 1 ? '' : 's'} across archive`;
+        listEl.innerHTML = '';
+
+        if (matches.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+          empty.textContent = `No saved tasks matching "${query}".`;
+          listEl.appendChild(empty);
+        } else {
+          matches.forEach(({ dateStr, task }) => {
+            const li = document.createElement('li');
+            li.className = 'search-result-item';
+
+            const info = document.createElement('div');
+            info.style.minWidth = '0';
+            const bucketObj = BUCKETS.find((b) => b.id === task.bucket);
+            info.innerHTML =
+              `<span class="pill" style="margin-right:0.4rem;">${dateStr}</span>` +
+              `<span style="font-weight:600; ${task.done ? 'text-decoration:line-through; opacity:0.65;' : ''}">` +
+              escapeHtml(task.text) +
+              `</span> <span style="font-size:0.74rem; color:var(--text-muted);">(${bucketObj ? bucketObj.short : task.bucket})</span>`;
+
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'btn btn-sm btn-primary';
+            jumpBtn.textContent = 'Jump';
+            jumpBtn.addEventListener('click', () => {
+              activeDate = dateStr;
+              renderAll();
+              showToast(`Jumped to ${dateStr} (IST)`);
+            });
+
+            li.appendChild(info);
+            li.appendChild(jumpBtn);
+            listEl.appendChild(li);
+          });
+        }
+
+        panel.classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================================
+         8. PARA MARKDOWN HANDOFF GENERATOR
+         ======================================================================== */
+      function buildParaMarkdown(dateStr) {
+        const day = getDayRecord(dateStr);
+        const groups = [
+          { title: 'Top 3 Non-Negotiables', filter: (t) => t.bucket === 'top3' && !t.done },
+          { title: 'YouTube (handoff-youtube)', filter: (t) => t.bucket === 'youtube' && !t.done },
+          { title: 'WordPress (handoff-wordpress)', filter: (t) => t.bucket === 'wordpress' && !t.done },
+          { title: 'MBA 2027 (handoff-mba)', filter: (t) => t.bucket === 'mba' && !t.done },
+          { title: 'Household / Personal & Quick Batch', filter: (t) => ['personal', 'quick', 'inbox'].includes(t.bucket) && !t.done },
+          { title: 'Completed Today', filter: (t) => t.done },
+        ];
+
+        const lines = [`## Daily Triage & PARA Handoff — ${dateStr} (IST)`, ''];
+
+        groups.forEach((group) => {
+          const matched = day.tasks.filter(group.filter);
+          if (matched.length === 0) return;
+          lines.push(`### ${group.title}`);
+          matched.forEach((t) => {
+            const mark = t.done ? 'x' : ' ';
+            const staleNote = !t.done && (Number(t.rolledDays) || 0) >= 3 ? ` *(Rolled ${t.rolledDays}d+)*` : '';
+            lines.push(`- [${mark}] ${t.text}${staleNote}`);
+          });
+          lines.push('');
+        });
+
+        if (lines.length === 2) {
+          lines.push('_No tasks logged for this IST date yet._');
+        }
+
+        return lines.join('\n').trim();
+      }
+
+      function openHandoffModal() {
+        document.getElementById('handoff-date-label').textContent = activeDate;
+        document.getElementById('handoff-textarea').value = buildParaMarkdown(activeDate);
+        document.getElementById('handoff-modal').classList.remove('hidden');
+      }
+
+      function copyHandoffMarkdown() {
+        const textarea = document.getElementById('handoff-textarea');
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        try {
+          document.execCommand('copy');
+          showToast('PARA Markdown copied to clipboard!');
+        } catch (err) {
+          showToast('Select and copy the Markdown text manually.');
+        }
+      }
+
+      /* ========================================================================
+         9. JSON EXPORT & IMPORT BACKUP
+         ======================================================================== */
+      function exportJsonBackup() {
+        const todayIST = getISTDateString();
+        state.lastBackupDate = todayIST;
+        saveState();
+        updateClockAndBackupBadge();
+
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daily-triage-backup-${todayIST}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Exported daily-triage-backup-${todayIST}.json`);
+      }
+
+      function importJsonBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!imported || typeof imported !== 'object' || !imported.days || typeof imported.days !== 'object') {
+              throw new Error('Invalid archive structure.');
+            }
+
+            // Merge imported days with existing local days (preserving tasks by text+bucket)
+            Object.keys(imported.days).forEach((dateStr) => {
+              const incDay = imported.days[dateStr];
+              if (!incDay || !Array.isArray(incDay.tasks)) return;
+
+              if (!state.days[dateStr]) {
+                state.days[dateStr] = {
+                  date: dateStr,
+                  tasks: incDay.tasks,
+                  rituals: Array.isArray(incDay.rituals)
+                    ? incDay.rituals
+                    : DEFAULT_RITUALS.map((r) => ({ ...r, done: false })),
+                };
+              } else {
+                const existingKeys = new Set(
+                  state.days[dateStr].tasks.map((t) => `${t.bucket}::${t.text.trim().toLowerCase()}`)
+                );
+                incDay.tasks.forEach((t) => {
+                  const key = `${t.bucket}::${String(t.text || '').trim().toLowerCase()}`;
+                  if (t.text && !existingKeys.has(key)) {
+                    state.days[dateStr].tasks.push({
+                      id: t.id || generateId(),
+                      text: t.text,
+                      bucket: t.bucket || 'inbox',
+                      done: Boolean(t.done),
+                      rolledDays: Number(t.rolledDays) || 0,
+                      createdAt: t.createdAt || dateStr,
+                    });
+                  }
+                });
+              }
+            });
+
+            if (imported.lastBackupDate && (!state.lastBackupDate || imported.lastBackupDate > state.lastBackupDate)) {
+              state.lastBackupDate = imported.lastBackupDate;
+            }
+
+            saveState();
+            renderAll();
+            showToast('Backup merged successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ========================================================================
+         10. THEME & EVENT LISTENERS
+         ======================================================================== */
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        applyTheme(isDark);
+      }
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-theme').addEventListener('click', () => {
+          const isDark = !document.documentElement.classList.contains('dark');
+          applyTheme(isDark);
+        });
+
+        document.getElementById('capture-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('capture-input');
+          const bucket = document.getElementById('capture-bucket').value;
+          if (!input.value.trim()) return;
+          addTask(input.value, bucket);
+          if (!pendingOverflowTask) {
+            input.value = '';
+          }
+        });
+
+        document.getElementById('btn-cap-add-inbox').addEventListener('click', () => {
+          if (pendingOverflowTask) {
+            const text = pendingOverflowTask;
+            hideCapNotice();
+            document.getElementById('capture-input').value = '';
+            addTask(text, 'inbox');
+            showToast('Added to Capture Inbox.');
+          }
+        });
+
+        document.getElementById('btn-cap-dismiss').addEventListener('click', hideCapNotice);
+
+        // Keyboard shortcut '/' to focus capture input
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) || '';
+          if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+            e.preventDefault();
+            document.getElementById('capture-input').focus();
+          } else if (e.key === 'Escape') {
+            document.getElementById('handoff-modal').classList.add('hidden');
+            hideCapNotice();
+          }
+        });
+
+        // Date Navigation
+        document.getElementById('btn-prev-date').addEventListener('click', () => {
+          activeDate = shiftDateString(activeDate, -1);
+          renderAll();
+        });
+
+        document.getElementById('btn-next-date').addEventListener('click', () => {
+          activeDate = shiftDateString(activeDate, 1);
+          renderAll();
+        });
+
+        document.getElementById('date-picker').addEventListener('change', (e) => {
+          if (e.target.value) {
+            activeDate = e.target.value;
+            renderAll();
+          }
+        });
+
+        document.getElementById('btn-jump-today').addEventListener('click', () => {
+          activeDate = getISTDateString();
+          renderAll();
+        });
+
+        // Cross-date search
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          renderSearchResults(e.target.value);
+        });
+
+        document.getElementById('btn-clear-search').addEventListener('click', () => {
+          const input = document.getElementById('search-input');
+          input.value = '';
+          renderSearchResults('');
+        });
+
+        // Toolbar actions
+        document.getElementById('btn-export-json').addEventListener('click', exportJsonBackup);
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          importJsonBackup(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-open-handoff').addEventListener('click', openHandoffModal);
+        document.getElementById('btn-close-handoff').addEventListener('click', () => {
+          document.getElementById('handoff-modal').classList.add('hidden');
+        });
+        document.getElementById('handoff-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'handoff-modal') {
+            document.getElementById('handoff-modal').classList.add('hidden');
+          }
+        });
+        document.getElementById('btn-copy-handoff').addEventListener('click', copyHandoffMarkdown);
+
+        document.getElementById('btn-clear-done').addEventListener('click', clearCompletedTasks);
+      }
+
+      // Initialize App
+      initTheme();
+      ensureTodayWithRollover();
+      bindEvents();
+      renderAll();
+      setInterval(() => {
+        ensureTodayWithRollover();
+        updateClockAndBackupBadge();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
