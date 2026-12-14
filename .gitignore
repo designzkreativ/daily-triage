@@ -1,1 +1,35 @@
+---
 
+### 2. Root `.gitignore` & `LICENSE` Templates
+
+Add both files to `designzkreativ/daily-triage` (and reuse them across your other static web and Python repos):
+
+**`.gitignore`**
+```gitignore
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Environment & local secrets
+.env
+.env.*
+*.pem
+*.key
+serviceAccountKey.json
+firebase-debug.log
+
+# Python & Media build artifacts (for mixed repos)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.mp4
+*.mkv
+*.wav
+*.srt
