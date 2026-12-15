@@ -299,6 +299,37 @@
 
     .capture-row select { flex: 1; }
 
+    .live-tag-preview {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+    }
+
+    .live-tag-preview.visible {
+      display: flex;
+    }
+
+    .preview-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .preview-chip.top-chip {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preview-chip[data-para="YouTube"] { color: var(--yt); border-color: rgba(239, 68, 68, 0.45); }
+    .preview-chip[data-para="WordPress"] { color: var(--wp); border-color: rgba(56, 189, 248, 0.45); }
+    .preview-chip[data-para="MBA 2027"] { color: var(--mba); border-color: rgba(167, 139, 250, 0.45); }
+    .preview-chip[data-para="Personal / Ops"] { color: var(--ops); border-color: rgba(52, 211, 153, 0.45); }
+
     .shortcut-hint {
       font-size: 0.74rem;
       color: var(--muted);
@@ -712,6 +743,7 @@
               autocomplete="off"
               required
             />
+            <div class="live-tag-preview" id="liveTagPreview" aria-live="polite"></div>
             <div class="capture-row">
               <select id="paraSelect" aria-label="PARA Category">
                 <option value="YouTube">YouTube</option>
@@ -722,7 +754,7 @@
               <button type="submit" class="primary">Add Task</button>
             </div>
             <div class="shortcut-hint">
-              Tags: <code>!top</code> (Focus) &middot; <code>#yt</code> <code>#wp</code> <code>#mba</code> <code>#ops</code>
+              Tags: <code>!top</code> (Focus) &middot; <code>#yt</code> <code>#wp</code> <code>#mba</code> <code>#ops</code> (also works on rename)
             </div>
           </form>
         </section>
@@ -767,7 +799,7 @@
               <input
                 type="search"
                 id="searchInput"
-                placeholder="Search IST tasks... (press /)"
+                placeholder="Search tasks or #yt/#wp/#mba... (/)"
                 aria-label="Search tasks"
                 autocomplete="off"
               />
@@ -808,10 +840,18 @@
       const PARA_CATEGORIES = ['YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
       const PARA_SHORTCUTS = {
         '#yt': 'YouTube',
+        '#youtube': 'YouTube',
         '#wp': 'WordPress',
+        '#wordpress': 'WordPress',
         '#mba': 'MBA 2027',
-        '#ops': 'Personal / Ops'
+        '#mba2027': 'MBA 2027',
+        '#ops': 'Personal / Ops',
+        '#personal': 'Personal / Ops'
       };
+
+      const TOP_TOKEN_RE = /(?:^|\s)!top(?=[.,;:!?)]*(?:\s|$))/gi;
+      const PARA_TOKEN_RE = /(?:^|\s)(#(?:yt|youtube|wp|wordpress|mba2027|mba|ops|personal))(?=[.,;:!?)]*(?:\s|$))/gi;
+      const PUNCT_STRIP_RE = /(?:^|\s)(?:!top|#(yt|youtube|wp|wordpress|mba2027|mba|ops|personal))[.,;:!?)]*(?=\s|$)/gi;
 
       // --- Utility: Debounce with immediate flush ---
       function debounce(fn, wait = 250) {
@@ -1031,6 +1071,7 @@
       let searchQuery = '';
       let undoStack = [];
       let redoStack = [];
+      let userManuallyChangedPara = false;
       const MAX_HISTORY = 30;
 
       function parseStoredDays() {
@@ -1142,26 +1183,73 @@
         }
       }
 
-      // --- Quick-Entry Prefix Parser (!top, #yt, #wp, #mba, #ops) ---
+      // --- Quick-Entry & Rename Prefix Parser (!top, #yt, #wp, #mba, #ops + aliases + trailing punctuation) ---
       function parseQuickEntry(rawText, defaultPara) {
-        let text = rawText;
-        let isTop = false;
-        let para = defaultPara;
+        TOP_TOKEN_RE.lastIndex = 0;
+        PARA_TOKEN_RE.lastIndex = 0;
+        PUNCT_STRIP_RE.lastIndex = 0;
 
-        if (/(?:^|\s)!top(?=\s|$)/i.test(text)) {
-          isTop = true;
-          text = text.replace(/(?:^|\s)!top(?=\s|$)/gi, ' ');
+        const isTop = TOP_TOKEN_RE.test(rawText);
+        let detectedPara = null;
+        let match;
+        PARA_TOKEN_RE.lastIndex = 0;
+        while ((match = PARA_TOKEN_RE.exec(rawText)) !== null) {
+          const normalized = match[1].toLowerCase();
+          if (PARA_SHORTCUTS[normalized]) {
+            detectedPara = PARA_SHORTCUTS[normalized];
+          }
         }
 
-        const tagMatch = text.match(/(?:^|\s)(#(?:yt|wp|mba|ops))(?=\s|$)/i);
-        if (tagMatch) {
-          const matchedTag = tagMatch[1].toLowerCase();
-          para = PARA_SHORTCUTS[matchedTag] || para;
-          text = text.replace(/(?:^|\s)#(?:yt|wp|mba|ops)(?=\s|$)/gi, ' ');
+        const cleaned = rawText
+          .replace(PUNCT_STRIP_RE, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+
+        return {
+          title: cleaned,
+          isTop,
+          para: detectedPara || defaultPara,
+          hasExplicitPara: detectedPara !== null
+        };
+      }
+
+      function updateLiveCapturePreview() {
+        const inputEl = document.getElementById('taskInput');
+        const selectEl = document.getElementById('paraSelect');
+        const previewEl = document.getElementById('liveTagPreview');
+        if (!inputEl || !selectEl || !previewEl) return;
+
+        const raw = inputEl.value;
+        const parsed = parseQuickEntry(raw, selectEl.value);
+
+        // Sync dropdown live when a #tag is typed
+        if (parsed.hasExplicitPara && selectEl.value !== parsed.para) {
+          selectEl.value = parsed.para;
+          userManuallyChangedPara = false;
         }
 
-        const title = text.replace(/\s{2,}/g, ' ').trim();
-        return { title, isTop, para };
+        if (!parsed.isTop && !parsed.hasExplicitPara) {
+          previewEl.classList.remove('visible');
+          previewEl.replaceChildren();
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        if (parsed.isTop) {
+          const topChip = document.createElement('span');
+          topChip.className = 'preview-chip top-chip';
+          topChip.textContent = '★ Top 3 Focus';
+          frag.appendChild(topChip);
+        }
+        if (parsed.hasExplicitPara) {
+          const paraChip = document.createElement('span');
+          paraChip.className = 'preview-chip';
+          paraChip.dataset.para = parsed.para;
+          paraChip.textContent = `Bucket: ${parsed.para}`;
+          frag.appendChild(paraChip);
+        }
+        previewEl.replaceChildren(frag);
+        previewEl.classList.add('visible');
       }
 
       // --- CRUD Operations ---
@@ -1240,13 +1328,37 @@
         render();
       }
 
-      function renameTask(dateKey, id, newTitle) {
-        const clean = newTitle.trim();
-        if (!clean) return;
-        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
-        if (!task || task.title === clean) return;
+      function renameTask(dateKey, id, newRawTitle) {
+        const dayTasks = state.days[dateKey]?.tasks || [];
+        const task = dayTasks.find((t) => t.id === id);
+        if (!task) return;
+
+        const parsed = parseQuickEntry(newRawTitle, task.para);
+        if (!parsed.title) return;
+
+        let nextTop = task.top;
+        if (parsed.isTop && !task.top) {
+          if (task.done) {
+            showToast('Reopen task before pinning to Top 3');
+          } else {
+            const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
+            if (activeTopCount >= 3) {
+              showToast('Top 3 Focus is full (3/3)');
+            } else {
+              nextTop = true;
+            }
+          }
+        }
+
+        if (task.title === parsed.title && task.para === parsed.para && task.top === nextTop) {
+          render();
+          return;
+        }
+
         pushHistory();
-        task.title = clean;
+        task.title = parsed.title;
+        task.para = parsed.para;
+        task.top = nextTop;
         saveState();
         render();
       }
@@ -1396,7 +1508,7 @@
         setTimeout(() => el.remove(), 3000);
       }
 
-      // --- Render (DocumentFragment batched + live PARA pill counts) ---
+      // --- Render (DocumentFragment batched + live PARA pill counts + tag search) ---
       function render() {
         ensureDay(activeDate);
         document.getElementById('datePicker').value = activeDate;
@@ -1451,17 +1563,26 @@
           scratchpadEl.value = dayData.scratchpad || '';
         }
 
-        // Gather entries (Cross-date when searchQuery is non-empty)
-        const query = searchQuery.trim().toLowerCase();
+        // Gather entries (supports #yt/#wp/#mba/#ops and !top in search too)
+        const rawQuery = searchQuery.trim().toLowerCase();
+        const parsedSearch = parseQuickEntry(rawQuery, null);
+        const textNeedle = parsedSearch.title;
         const basePool = [];
 
-        if (query) {
+        const matchesSearchTask = (t) => {
+          if (parsedSearch.isTop && !t.top) return false;
+          if (parsedSearch.hasExplicitPara && t.para !== parsedSearch.para) return false;
+          if (!textNeedle) return true;
+          return t.title.toLowerCase().includes(textNeedle) || t.para.toLowerCase().includes(textNeedle);
+        };
+
+        if (rawQuery) {
           Object.keys(state.days)
             .sort()
             .reverse()
             .forEach((dKey) => {
               (state.days[dKey].tasks || []).forEach((t) => {
-                if (t.title.toLowerCase().includes(query) || t.para.toLowerCase().includes(query)) {
+                if (matchesSearchTask(t)) {
                   basePool.push({ dateKey: dKey, task: t, crossDate: dKey !== activeDate });
                 }
               });
@@ -1493,7 +1614,7 @@
         if (!entries.length) {
           const empty = document.createElement('div');
           empty.className = 'empty-state';
-          empty.textContent = query
+          empty.textContent = rawQuery
             ? `No tasks matching "${searchQuery}" across stored IST dates.`
             : 'No tasks in this view. Capture one on the left using !top, #yt, #wp, #mba, or #ops.';
           listFrag.appendChild(empty);
@@ -1521,7 +1642,7 @@
           const titleEl = document.createElement('span');
           titleEl.className = 'task-title';
           titleEl.textContent = task.title;
-          titleEl.title = 'Click to rename task';
+          titleEl.title = 'Click to rename task (supports !top, #yt, #wp, #mba, #ops)';
           titleEl.dataset.action = 'rename';
 
           left.append(cb, titleEl);
@@ -1622,25 +1743,45 @@
             input.type = 'text';
             input.className = 'task-rename-input';
             input.value = task.title;
-            const commit = () => renameTask(date, id, input.value);
+            let committed = false;
+            const commit = () => {
+              if (committed) return;
+              committed = true;
+              renameTask(date, id, input.value);
+            };
             input.onblur = commit;
             input.onkeydown = (ev) => {
-              if (ev.key === 'Enter') input.blur();
-              if (ev.key === 'Escape') render();
+              if (ev.key === 'Enter') {
+                ev.preventDefault();
+                commit();
+              } else if (ev.key === 'Escape') {
+                committed = true;
+                render();
+              }
             };
             target.replaceWith(input);
             input.focus();
+            input.select();
           }
         });
 
-        // Capture Form
+        // Quick Capture Live Tag Detection & Submit
+        const taskInputEl = document.getElementById('taskInput');
+        const paraSelectEl = document.getElementById('paraSelect');
+
+        taskInputEl.addEventListener('input', updateLiveCapturePreview);
+        paraSelectEl.addEventListener('change', () => {
+          userManuallyChangedPara = true;
+          updateLiveCapturePreview();
+        });
+
         document.getElementById('captureForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          const input = document.getElementById('taskInput');
-          const select = document.getElementById('paraSelect');
-          addTask(input.value, select.value);
-          input.value = '';
-          input.focus();
+          addTask(taskInputEl.value, paraSelectEl.value);
+          taskInputEl.value = '';
+          userManuallyChangedPara = false;
+          updateLiveCapturePreview();
+          taskInputEl.focus();
         });
 
         // Date Navigation
@@ -1685,7 +1826,7 @@
             document.getElementById('searchInput').focus();
           } else if (e.key.toLowerCase() === 'n') {
             e.preventDefault();
-            document.getElementById('taskInput').focus();
+            taskInputEl.focus();
           }
         });
 
