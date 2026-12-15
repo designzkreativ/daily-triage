@@ -116,7 +116,7 @@
       gap: 8px;
     }
 
-    .date-controls {
+    .history-group, .date-controls {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -562,8 +562,8 @@
       gap: 4px;
     }
 
-    /* Undo Toast */
-    .undo-toast {
+    /* Floating Toast (Undo + Export Confirmation) */
+    .toast-banner {
       position: fixed;
       right: 16px;
       bottom: calc(16px + env(safe-area-inset-bottom));
@@ -581,13 +581,17 @@
       max-width: calc(100vw - 32px);
     }
 
-    html[data-theme="dark"] .undo-toast {
+    html[data-theme="dark"] .toast-banner {
       background: #1e293b;
       border-color: #475569;
     }
 
-    .undo-toast.visible {
+    .toast-banner.visible {
       display: flex;
+    }
+
+    .toast-banner.success {
+      border-color: var(--ok);
     }
 
     /* Modal Dialog */
@@ -632,13 +636,23 @@
       </div>
 
       <div class="header-right">
-        <button type="button" id="undoHeaderBtn" title="Undo last change (Ctrl+Z)" disabled>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 7v6h6"></path>
-            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
-          </svg>
-          Undo
-        </button>
+        <div class="history-group">
+          <button type="button" id="undoHeaderBtn" title="Undo last change (Ctrl+Z)" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6"></path>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+            </svg>
+            Undo
+          </button>
+
+          <button type="button" id="redoHeaderBtn" title="Redo change (Ctrl+Y / Ctrl+Shift+Z)" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 7v6h-6"></path>
+              <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
+            </svg>
+            Redo
+          </button>
+        </div>
 
         <button type="button" id="themeToggleBtn" aria-label="Toggle color theme" title="Switch Light / Dark mode">
           <span id="themeIcon"></span>
@@ -750,7 +764,7 @@
           <textarea class="notes-area" id="dailyNotes" placeholder="Jot down quick links, blockers, or 11:00 PM IST handoff context for this date..."></textarea>
           <div class="notes-hint">
             <span>Included in JSON backups &amp; 11:00 PM IST digest</span>
-            <span>Click task text to rename · Ctrl+Z to undo</span>
+            <span>Click task text to rename · Ctrl+Z / Ctrl+Y to undo/redo</span>
           </div>
         </details>
 
@@ -770,10 +784,11 @@
     </div>
   </div>
 
-  <!-- Undo Toast Banner -->
-  <div class="undo-toast" id="undoToast" role="status" aria-live="polite">
-    <span id="undoToastMsg">Action completed</span>
-    <button type="button" class="btn-amber btn-sm" id="undoToastBtn">Undo</button>
+  <!-- Floating Notification Toast (Undo & Export Confirmation) -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">
+    <span id="toastMsg">Notification</span>
+    <button type="button" class="btn-amber btn-sm" id="toastUndoBtn" style="display:none;">Undo</button>
+    <button type="button" class="btn-sm" id="toastCloseBtn" style="background:transparent; color:#cbd5e1; border-color:#475569;">Dismiss</button>
   </div>
 
   <dialog id="digestDialog">
@@ -797,8 +812,9 @@
     let activeDate = getISTDate(0);
     let activeFilter = "All";
 
-    // In-memory Undo Stack (up to 25 snapshots)
+    // In-memory Undo & Redo Stacks (up to 30 snapshots each)
     const undoStack = [];
+    const redoStack = [];
     let toastTimer = null;
 
     function applyTheme(theme) {
@@ -825,45 +841,86 @@
       }
     }
 
+    function showToast(message, { showUndo = false, isSuccess = false, duration = 6000 } = {}) {
+      const toast = document.getElementById("toastBanner");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      document.getElementById("toastMsg").textContent = message;
+      undoBtn.style.display = showUndo ? "inline-flex" : "none";
+      toast.classList.toggle("success", isSuccess);
+      toast.classList.add("visible");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, duration);
+    }
+
+    function hideToast() {
+      document.getElementById("toastBanner").classList.remove("visible");
+      clearTimeout(toastTimer);
+    }
+
     function pushUndoSnapshot(actionLabel, showToastBanner = true) {
       const snapshot = JSON.stringify(readStore());
       undoStack.push({ snapshot, label: actionLabel, date: activeDate });
-      if (undoStack.length > 25) undoStack.shift();
-      updateUndoUI();
+      if (undoStack.length > 30) undoStack.shift();
+      redoStack.length = 0; // Clear redo branch on new mutation
+      updateHistoryUI();
 
       if (showToastBanner) {
-        const toast = document.getElementById("undoToast");
-        document.getElementById("undoToastMsg").textContent = actionLabel;
-        toast.classList.add("visible");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove("visible");
-        }, 6500);
+        showToast(actionLabel, { showUndo: true });
       }
     }
 
     function performUndo() {
       if (!undoStack.length) return;
       const entry = undoStack.pop();
+      const currentSnapshot = JSON.stringify(readStore());
+      redoStack.push({ snapshot: currentSnapshot, label: entry.label, date: activeDate });
+      if (redoStack.length > 30) redoStack.shift();
+
       try {
-        const restored = JSON.parse(entry.snapshot);
-        writeStore(restored);
+        writeStore(JSON.parse(entry.snapshot));
         activeDate = entry.date || activeDate;
       } catch {
         return;
       }
-      document.getElementById("undoToast").classList.remove("visible");
-      clearTimeout(toastTimer);
-      updateUndoUI();
+      hideToast();
+      updateHistoryUI();
       renderApp();
     }
 
-    function updateUndoUI() {
-      const btn = document.getElementById("undoHeaderBtn");
-      btn.disabled = undoStack.length === 0;
-      btn.title = undoStack.length
+    function performRedo() {
+      if (!redoStack.length) return;
+      const entry = redoStack.pop();
+      const currentSnapshot = JSON.stringify(readStore());
+      undoStack.push({ snapshot: currentSnapshot, label: entry.label, date: activeDate });
+      if (undoStack.length > 30) undoStack.shift();
+
+      try {
+        writeStore(JSON.parse(entry.snapshot));
+        activeDate = entry.date || activeDate;
+      } catch {
+        return;
+      }
+      hideToast();
+      updateHistoryUI();
+      renderApp();
+    }
+
+    function updateHistoryUI() {
+      const undoBtn = document.getElementById("undoHeaderBtn");
+      const redoBtn = document.getElementById("redoHeaderBtn");
+
+      undoBtn.disabled = undoStack.length === 0;
+      undoBtn.title = undoStack.length
         ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)`
         : "Nothing to undo";
+
+      redoBtn.disabled = redoStack.length === 0;
+      redoBtn.title = redoStack.length
+        ? `Redo: ${redoStack[redoStack.length - 1].label} (Ctrl+Y)`
+        : "Nothing to redo";
     }
 
     function getISTDate(offsetDays = 0) {
@@ -1273,6 +1330,7 @@
     function downloadJSON() {
       const store = readStore();
       const today = getISTDate(0);
+      const fileName = `daily-triage-ist-${today}.json`;
       localStorage.setItem(BACKUP_KEY, today);
       updateBackupStatus();
 
@@ -1280,9 +1338,17 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `daily-triage-ist-${today}.json`;
+      link.download = fileName;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
+
+      showToast(`Exported ${fileName} to your Downloads folder`, {
+        showUndo: false,
+        isSuccess: true,
+        duration: 7000
+      });
     }
 
     function uploadJSON(file) {
@@ -1293,7 +1359,7 @@
           const parsed = JSON.parse(ev.target.result);
           if (!parsed || typeof parsed.days !== "object") throw new Error("Invalid archive format");
           if (!parsed.notes || typeof parsed.notes !== "object") parsed.notes = {};
-          pushUndoSnapshot("Imported JSON archive", true);
+          pushUndoSnapshot(`Imported ${file.name}`, true);
           writeStore(parsed);
           rolloverUnfinishedToToday();
           renderApp();
@@ -1367,14 +1433,22 @@
     });
 
     document.getElementById("undoHeaderBtn").addEventListener("click", performUndo);
-    document.getElementById("undoToastBtn").addEventListener("click", performUndo);
+    document.getElementById("redoHeaderBtn").addEventListener("click", performRedo);
+    document.getElementById("toastUndoBtn").addEventListener("click", performUndo);
+    document.getElementById("toastCloseBtn").addEventListener("click", hideToast);
 
     document.addEventListener("keydown", e => {
       const tag = document.activeElement && document.activeElement.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA";
-      if (!isTyping && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+      if (isTyping || !(e.ctrlKey || e.metaKey)) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
         e.preventDefault();
         performUndo();
+      } else if (key === "y" || (key === "z" && e.shiftKey)) {
+        e.preventDefault();
+        performRedo();
       }
     });
 
@@ -1436,7 +1510,7 @@
     document.getElementById("closeDigestBtn").addEventListener("click", () => digestDialog.close());
     document.getElementById("copyDigestBtn").addEventListener("click", async () => {
       await navigator.clipboard.writeText(document.getElementById("digestOutput").textContent);
-      alert("Digest copied.");
+      showToast("11:00 PM IST digest copied to clipboard", { isSuccess: true, duration: 4000 });
     });
 
     document.getElementById("searchInput").addEventListener("input", e => filterAllDates(e.target.value));
@@ -1446,7 +1520,7 @@
     tickISTClock();
     setInterval(tickISTClock, 30000);
     rolloverUnfinishedToToday();
-    updateUndoUI();
+    updateHistoryUI();
     renderApp();
   </script>
 </body>
