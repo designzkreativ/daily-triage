@@ -78,7 +78,7 @@
 
     button {
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
 
     button:hover { border-color: var(--accent); }
@@ -121,6 +121,45 @@
     @media (max-width: 620px) {
       .capture-row { grid-template-columns: 1fr 1fr; }
       .capture-row input[type="text"] { grid-column: 1 / -1; }
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill .count {
+      font-size: 0.74rem;
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pill.active .count {
+      background: var(--accent);
+      color: #111;
     }
 
     .section-head {
@@ -297,6 +336,8 @@
       </div>
     </div>
 
+    <div class="filter-bar" id="filterBar" role="tablist" aria-label="PARA Category Filter"></div>
+
     <div class="card">
       <div class="section-head">
         <span class="section-title">Top 3 Daily Focus (<span id="top3Count">0</span>/3)</span>
@@ -341,6 +382,10 @@
   <script>
     const STORAGE_KEY = "daily_triage_ist_v1";
     const BACKUP_KEY = "daily_triage_last_backup_ist";
+    const PARA_CATEGORIES = ["All", "YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
+
+    let currentDate = getISTDateString(0);
+    let activeParaFilter = "All";
 
     function getISTDateString(offsetDays = 0) {
       const now = new Date();
@@ -415,8 +460,6 @@
       if (changed) saveStore(store);
     }
 
-    let currentDate = getISTDateString(0);
-
     function checkBackupReminder() {
       const last = localStorage.getItem(BACKUP_KEY);
       const today = getISTDateString(0);
@@ -428,18 +471,69 @@
       }
     }
 
+    function renderFilterPills(allTasks) {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = "";
+
+      for (const cat of PARA_CATEGORIES) {
+        const count = cat === "All"
+          ? allTasks.length
+          : allTasks.filter(t => t.para === cat).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pill${activeParaFilter === cat ? " active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", activeParaFilter === cat ? "true" : "false");
+
+        const label = document.createElement("span");
+        label.textContent = cat;
+
+        const badge = document.createElement("span");
+        badge.className = "count";
+        badge.textContent = count;
+
+        btn.append(label, badge);
+        btn.addEventListener("click", () => {
+          activeParaFilter = cat;
+          if (cat !== "All") {
+            document.getElementById("paraSelect").value = cat;
+          }
+          render();
+        });
+
+        bar.appendChild(btn);
+      }
+    }
+
     function render() {
       document.getElementById("datePicker").value = currentDate;
       const store = loadStore();
-      const tasks = store.days[currentDate] || [];
+      const allTasks = store.days[currentDate] || [];
 
-      const top3 = tasks.filter(t => t.bucket === "top3");
-      const queue = tasks.filter(t => t.bucket !== "top3");
+      renderFilterPills(allTasks);
 
-      document.getElementById("top3Count").textContent = top3.length;
+      const visibleTasks = activeParaFilter === "All"
+        ? allTasks
+        : allTasks.filter(t => t.para === activeParaFilter);
 
-      renderList(document.getElementById("top3List"), top3, "No Top 3 focus tasks pinned for this date.");
-      renderList(document.getElementById("queueList"), queue, "No queued tasks for this date.");
+      const totalTop3 = allTasks.filter(t => t.bucket === "top3");
+      const top3 = visibleTasks.filter(t => t.bucket === "top3");
+      const queue = visibleTasks.filter(t => t.bucket !== "top3");
+
+      document.getElementById("top3Count").textContent = totalTop3.length;
+
+      const filterSuffix = activeParaFilter === "All" ? "" : ` in ${activeParaFilter}`;
+      renderList(
+        document.getElementById("top3List"),
+        top3,
+        `No Top 3 focus tasks pinned${filterSuffix} for this date.`
+      );
+      renderList(
+        document.getElementById("queueList"),
+        queue,
+        `No queued tasks${filterSuffix} for this date.`
+      );
     }
 
     function renderList(container, items, emptyMsg) {
@@ -542,7 +636,6 @@
       const target = tasks.find(t => t.id === id);
       if (target) {
         target.done = !target.done;
-        // Sync completion across rollover instances
         const rootId = target.originId || target.id;
         for (const d of Object.keys(store.days)) {
           for (const t of store.days[d]) {
