@@ -562,6 +562,18 @@
       gap: 4px;
     }
 
+    .storage-meta {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     /* Floating Toast (Undo + Export Confirmation) */
     .toast-banner {
       position: fixed;
@@ -775,10 +787,15 @@
               <button type="button" id="digestBtn">11:00 PM IST Digest</button>
               <button type="button" id="exportBtn">Export JSON</button>
               <button type="button" id="importBtn">Import JSON</button>
+              <button type="button" class="btn-del" id="pruneOldBtn" title="Remove dates older than 90 days to keep localStorage lean">Prune &gt;90d</button>
               <input type="file" id="importFile" accept=".json" hidden />
             </div>
           </div>
           <div class="search-output" id="searchOutput"></div>
+          <div class="storage-meta">
+            <span id="storageStats">Storage: 0 days · 0 KB</span>
+            <span>Export JSON before pruning older history</span>
+          </div>
         </section>
       </main>
     </div>
@@ -808,6 +825,7 @@
     const THEME_KEY = "daily_triage_theme_v1";
     const PARA_BUCKETS = ["All", "YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
     const PARA_CYCLE = ["YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
+    const RETENTION_DAYS = 90;
 
     let activeDate = getISTDate(0);
     let activeFilter = "All";
@@ -864,7 +882,7 @@
       const snapshot = JSON.stringify(readStore());
       undoStack.push({ snapshot, label: actionLabel, date: activeDate });
       if (undoStack.length > 30) undoStack.shift();
-      redoStack.length = 0; // Clear redo branch on new mutation
+      redoStack.length = 0;
       updateHistoryUI();
 
       if (showToastBanner) {
@@ -997,6 +1015,46 @@
       if (updated) writeStore(store);
     }
 
+    function updateStorageStats(store) {
+      const raw = localStorage.getItem(STORAGE_KEY) || "";
+      const kb = (new Blob([raw]).size / 1024).toFixed(1);
+      const allDates = new Set([...Object.keys(store.days), ...Object.keys(store.notes)]);
+      const cutoff = getISTDate(-RETENTION_DAYS);
+      const oldCount = [...allDates].filter(d => d < cutoff).length;
+
+      document.getElementById("storageStats").textContent =
+        `Storage: ${allDates.size} date${allDates.size === 1 ? "" : "s"} · ${kb} KB`;
+
+      const pruneBtn = document.getElementById("pruneOldBtn");
+      pruneBtn.disabled = oldCount === 0;
+      pruneBtn.textContent = oldCount > 0 ? `Prune >90d (${oldCount})` : "Prune >90d";
+    }
+
+    function pruneOldHistory() {
+      const cutoff = getISTDate(-RETENTION_DAYS);
+      const store = readStore();
+      const dayKeys = Object.keys(store.days).filter(d => d < cutoff);
+      const noteKeys = Object.keys(store.notes).filter(d => d < cutoff);
+      const totalOldDates = new Set([...dayKeys, ...noteKeys]).size;
+
+      if (totalOldDates === 0) {
+        showToast("No entries older than 90 days to prune", { duration: 4000 });
+        return;
+      }
+
+      const proceed = confirm(
+        `Remove ${totalOldDates} archived date(s) older than ${cutoff} from browser storage?\n\nTip: Click Export JSON first if you want a permanent archive.`
+      );
+      if (!proceed) return;
+
+      pushUndoSnapshot(`Pruned ${totalOldDates} old date${totalOldDates > 1 ? "s" : ""}`, true);
+
+      for (const d of dayKeys) delete store.days[d];
+      for (const d of noteKeys) delete store.notes[d];
+      writeStore(store);
+      renderApp();
+    }
+
     function updateBackupStatus() {
       const last = localStorage.getItem(BACKUP_KEY);
       const today = getISTDate(0);
@@ -1077,6 +1135,7 @@
       renderKPIs(tasks);
       renderFilters(tasks);
       updateBackupStatus();
+      updateStorageStats(store);
 
       document.getElementById("dailyNotes").value = store.notes[activeDate] || "";
 
@@ -1458,6 +1517,7 @@
     });
 
     document.getElementById("clearCompletedBtn").addEventListener("click", clearCompleted);
+    document.getElementById("pruneOldBtn").addEventListener("click", pruneOldHistory);
 
     document.getElementById("dailyNotes").addEventListener("input", e => {
       const store = readStore();
