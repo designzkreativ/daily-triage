@@ -2,181 +2,356 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Triage — IST Local Workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Daily Triage — IST Command Workspace</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #181b22;
-      --surface-2: #222631;
-      --border: #2e3442;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f5a623;
-      --accent-dim: rgba(245, 166, 35, 0.14);
-      --danger: #ef4444;
-      --danger-dim: rgba(239, 68, 68, 0.14);
-      --ok: #10b981;
-      --radius: 10px;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f172a;
+      --primary-text: #ffffff;
+      --accent: #d97706;
+      --accent-bg: #fef3c7;
+      --accent-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 16px;
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 780px;
+    .app {
+      max-width: 1140px;
       margin: 0 auto;
     }
 
-    header {
+    /* Top Header */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    h1 {
-      font-size: 1.25rem;
-      margin: 0;
-      letter-spacing: -0.01em;
-    }
-
-    .ist-badge {
-      font-size: 0.78rem;
-      color: var(--accent);
-      background: var(--accent-dim);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .date-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button, select, input {
-      font: inherit;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-    }
-
-    button {
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
-    }
-
-    button:hover { border-color: var(--accent); }
-    button.primary {
-      background: var(--accent);
-      color: #111;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .banner {
-      display: none;
-      background: var(--danger-dim);
-      border: 1px solid var(--danger);
-      color: #fecaca;
-      padding: 10px 14px;
-      border-radius: var(--radius);
       margin-bottom: 14px;
-      font-size: 0.9rem;
-      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
       gap: 10px;
     }
-    .banner.show { display: flex; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
-    .capture-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      gap: 8px;
-    }
-
-    @media (max-width: 620px) {
-      .capture-row { grid-template-columns: 1fr 1fr; }
-      .capture-row input[type="text"] { grid-column: 1 / -1; }
-    }
-
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .pill {
+    .ist-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      padding: 3px 9px;
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      display: inline-flex;
+    }
+
+    .date-controls {
+      display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .pill .count {
-      font-size: 0.74rem;
-      background: var(--surface-2);
-      padding: 1px 6px;
-      border-radius: 999px;
+    /* Controls — 42px touch targets & 16px mobile input font */
+    button, input, select, textarea {
+      font: inherit;
+      font-size: 16px;
+      min-height: 42px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text);
+      padding: 8px 12px;
     }
 
-    .pill.active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: var(--accent);
+    button {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
       font-weight: 600;
     }
 
-    .pill.active .count {
-      background: var(--accent);
-      color: #111;
+    button.btn-primary:hover:not(:disabled) {
+      background: #1e293b;
     }
 
-    .section-head {
+    button.btn-amber {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.btn-amber:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    /* Alert Banner */
+    .backup-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .backup-banner.visible { display: flex; }
+
+    /* KPI Command Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-val.warn { color: var(--danger); }
+    .kpi-val.good { color: var(--ok); }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.2s ease;
+    }
+
+    /* Two-Column Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-rail {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .left-rail {
+        position: static;
+      }
+    }
+
+    .right-main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 15px;
+    }
+
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 11px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .section-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
+    .card-title {
+      font-size: 0.8rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
+    .focus-meter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Capture Form (Left Rail) */
+    .capture-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .capture-meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .capture-meta-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .capture-meta-row button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* PARA Filter Pills */
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-pill {
+      min-height: 35px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+
+    .filter-pill .badge {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-pill.active .badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Task Rows */
     .task-list {
       list-style: none;
       margin: 0;
@@ -186,418 +361,653 @@
       gap: 8px;
     }
 
-    .task-item {
+    .task-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--surface-2);
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
     }
 
-    .task-item.stale {
-      border-color: var(--danger);
-      background: linear-gradient(90deg, var(--danger-dim), var(--surface-2) 45%);
+    .task-row.stale {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
     }
 
-    .task-left {
+    .task-main {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
       flex: 1;
     }
 
-    .task-text {
-      word-break: break-word;
+    .task-main input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      min-height: 19px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .task-item.done .task-text {
+    .task-label {
+      font-size: 0.93rem;
+      word-break: break-word;
+      cursor: pointer;
+      border-bottom: 1px dashed transparent;
+    }
+
+    .task-label:hover {
+      border-bottom-color: var(--muted);
+    }
+
+    .task-row.done .task-label {
       text-decoration: line-through;
       color: var(--muted);
     }
 
-    .tag {
+    .para-chip {
       font-size: 0.72rem;
+      font-weight: 600;
       padding: 2px 7px;
       border-radius: 6px;
-      background: #2b3140;
-      color: #d1d5db;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: #334155;
       white-space: nowrap;
+      cursor: pointer;
     }
 
-    .stale-badge {
+    .para-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .stale-chip {
       font-size: 0.7rem;
+      font-weight: 700;
       padding: 2px 6px;
       border-radius: 6px;
       background: var(--danger);
-      color: #fff;
-      font-weight: 600;
+      color: #ffffff;
       white-space: nowrap;
     }
 
-    .task-actions {
+    .task-btns {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .icon-btn {
-      padding: 4px 8px;
-      font-size: 0.8rem;
+    .btn-sm {
+      min-height: 32px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
     }
 
-    .toolbar {
+    .btn-del {
+      color: var(--danger);
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 4px 2px;
+    }
+
+    /* Inline Edit Input */
+    .inline-edit-input {
+      min-height: 32px;
+      padding: 3px 8px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    /* Daily Scratchpad */
+    .notes-area {
+      width: 100%;
+      min-height: 88px;
+      resize: vertical;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .notes-area:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .notes-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Utility Bar */
+    .utility-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
-    .toolbar-group {
+    .utility-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
     }
 
-    .search-results {
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-output {
       margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.87rem;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
+    /* Modal Dialog */
     dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
       background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      max-width: 560px;
+      max-width: 580px;
       width: 92%;
       padding: 18px;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
     }
 
-    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+    }
 
     pre {
-      background: var(--bg);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      padding: 12px;
       border-radius: 8px;
-      white-space: pre-wrap;
+      padding: 12px;
       font-size: 0.85rem;
+      white-space: pre-wrap;
       max-height: 320px;
       overflow-y: auto;
-    }
-
-    .empty {
-      color: var(--muted);
-      font-size: 0.88rem;
-      padding: 6px 2px;
+      margin: 0;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Daily Triage <span class="ist-badge" id="istClock">IST</span></h1>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"></path>
+        </svg>
+        <h1>Daily Triage</h1>
+        <span class="ist-pill" id="istClock">--:-- IST</span>
       </div>
-      <div class="date-nav">
-        <button id="prevDayBtn" title="Previous Day">&larr;</button>
-        <input type="date" id="datePicker" />
-        <button id="nextDayBtn" title="Next Day">&rarr;</button>
-        <button id="todayBtn">Today</button>
+
+      <div class="date-controls">
+        <button type="button" id="prevDayBtn" aria-label="Previous day">&larr;</button>
+        <input type="date" id="datePicker" aria-label="Select IST date" />
+        <button type="button" id="nextDayBtn" aria-label="Next day">&rarr;</button>
+        <button type="button" id="todayBtn">Today</button>
       </div>
     </header>
 
-    <div class="banner" id="backupBanner">
-      <span>More than 7 days since your last JSON backup. Export an archive to keep your tasks safe.</span>
-      <button class="primary" id="bannerExportBtn">Export Now</button>
+    <div class="backup-banner" id="backupBanner" role="status">
+      <span>7+ days since your last JSON archive. Export a local backup to protect your tasks.</span>
+      <button type="button" class="btn-amber btn-sm" id="bannerExportBtn">Export JSON</button>
     </div>
 
-    <div class="card">
-      <div class="capture-row">
-        <input type="text" id="taskInput" placeholder="Capture task (e.g., Audit Shorts CTR, Draft IMI SOP)..." />
-        <select id="paraSelect" aria-label="PARA Project">
-          <option value="YouTube">YouTube</option>
-          <option value="WordPress">WordPress</option>
-          <option value="MBA 2027">MBA 2027</option>
-          <option value="Personal / Ops">Personal / Ops</option>
-        </select>
-        <select id="bucketSelect" aria-label="Priority Bucket">
-          <option value="queue">Queue</option>
-          <option value="top3">Top 3 Focus</option>
-        </select>
-        <button class="primary" id="addTaskBtn">Add</button>
+    <!-- KPI Command Strip -->
+    <section class="kpi-strip" aria-label="Daily Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Completed</span>
+        <div class="kpi-val good"><span id="kpiDone">0 / 0</span><span id="kpiPct" style="font-size:0.82rem;">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="kpiProgress"></div></div>
       </div>
-    </div>
-
-    <div class="filter-bar" id="filterBar" role="tablist" aria-label="PARA Category Filter"></div>
-
-    <div class="card">
-      <div class="section-head">
-        <span class="section-title">Top 3 Daily Focus (<span id="top3Count">0</span>/3)</span>
+      <div class="kpi-card">
+        <span class="kpi-label">Top 3 Focus</span>
+        <div class="kpi-val"><span id="kpiFocus">0 / 3</span></div>
       </div>
-      <ul class="task-list" id="top3List"></ul>
-    </div>
-
-    <div class="card">
-      <div class="section-head">
-        <span class="section-title">Triage Queue &amp; PARA Tasks</span>
+      <div class="kpi-card">
+        <span class="kpi-label">Stale Rollovers (3d+)</span>
+        <div class="kpi-val" id="kpiStaleWrap"><span id="kpiStale">0</span></div>
       </div>
-      <ul class="task-list" id="queueList"></ul>
-    </div>
-
-    <div class="card">
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <input type="text" id="searchInput" placeholder="Search across all dates..." />
-        </div>
-        <div class="toolbar-group">
-          <button id="digestBtn">11:00 PM IST Digest</button>
-          <button id="exportBtn">Export JSON</button>
-          <button id="importBtn">Import JSON</button>
-          <input type="file" id="importFile" accept=".json" hidden />
-        </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Last JSON Backup</span>
+        <div class="kpi-val"><span id="kpiBackup" style="font-size:0.95rem;">Never</span></div>
       </div>
-      <div class="search-results" id="searchResults"></div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Sticky Rail: Capture + Top 3 Focus -->
+      <aside class="left-rail">
+        <section class="card" aria-label="Quick Capture">
+          <div class="card-header">
+            <span class="card-title">Quick Capture</span>
+          </div>
+          <div class="capture-stack">
+            <input type="text" id="taskInput" placeholder="Add a task (Enter to save)..." />
+            <div class="capture-meta-row">
+              <select id="paraSelect" aria-label="PARA Bucket">
+                <option value="YouTube">YouTube</option>
+                <option value="WordPress">WordPress</option>
+                <option value="MBA 2027">MBA 2027</option>
+                <option value="Personal / Ops">Personal / Ops</option>
+              </select>
+              <select id="bucketSelect" aria-label="Priority Tier">
+                <option value="queue">Queue</option>
+                <option value="top3">Top 3 Focus</option>
+              </select>
+              <button type="button" class="btn-primary" id="addTaskBtn">Add</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Top 3 Daily Focus">
+          <div class="card-header">
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              Top 3 Daily Focus
+            </span>
+            <span class="focus-meter"><span id="top3Count">0</span> / 3</span>
+          </div>
+          <ul class="task-list" id="top3List"></ul>
+        </section>
+      </aside>
+
+      <!-- Right Main Column: Filters + Queue + Scratchpad + Search/Backup -->
+      <main class="right-main">
+        <nav class="filter-strip" id="filterStrip" aria-label="Filter by PARA bucket"></nav>
+
+        <section class="card" aria-label="Triage Queue">
+          <div class="card-header">
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              Triage Queue &amp; PARA Tasks
+            </span>
+            <button type="button" class="btn-sm btn-del" id="clearCompletedBtn" disabled>Clear Completed</button>
+          </div>
+          <ul class="task-list" id="queueList"></ul>
+        </section>
+
+        <details class="card" id="notesDetails" open>
+          <summary class="card-header" style="cursor:pointer; list-style:none;">
+            <span class="card-title">Daily Scratchpad &amp; Context Notes</span>
+            <span id="notesStatus" style="font-size:0.75rem; color:var(--muted);">Saved locally</span>
+          </summary>
+          <textarea class="notes-area" id="dailyNotes" placeholder="Jot down quick links, blockers, or 11:00 PM IST handoff context for this date..."></textarea>
+          <div class="notes-hint">
+            <span>Included in JSON backups &amp; 11:00 PM IST digest</span>
+            <span>Click any task text to rename · Click PARA tag to cycle</span>
+          </div>
+        </details>
+
+        <section class="card" aria-label="Search and Backup Tools">
+          <div class="utility-bar">
+            <input type="text" class="search-box" id="searchInput" placeholder="Search tasks & notes across all dates..." />
+            <div class="utility-actions">
+              <button type="button" id="digestBtn">11:00 PM IST Digest</button>
+              <button type="button" id="exportBtn">Export JSON</button>
+              <button type="button" id="importBtn">Import JSON</button>
+              <input type="file" id="importFile" accept=".json" hidden />
+            </div>
+          </div>
+          <div class="search-output" id="searchOutput"></div>
+        </section>
+      </main>
     </div>
   </div>
 
   <dialog id="digestDialog">
-    <div class="section-head">
-      <span class="section-title">11:00 PM IST PARA Handoff Digest</span>
-      <button id="closeDigestBtn">Close</button>
+    <div class="card-header">
+      <span class="card-title">11:00 PM IST PARA Handoff Digest</span>
+      <button type="button" class="btn-sm" id="closeDigestBtn">Close</button>
     </div>
     <pre id="digestOutput"></pre>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-      <button class="primary" id="copyDigestBtn">Copy Digest</button>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button type="button" class="btn-primary" id="copyDigestBtn">Copy Digest</button>
     </div>
   </dialog>
 
   <script>
     const STORAGE_KEY = "daily_triage_ist_v1";
     const BACKUP_KEY = "daily_triage_last_backup_ist";
-    const PARA_CATEGORIES = ["All", "YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
+    const PARA_BUCKETS = ["All", "YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
+    const PARA_CYCLE = ["YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
 
-    let currentDate = getISTDateString(0);
-    let activeParaFilter = "All";
+    let activeDate = getISTDate(0);
+    let activeFilter = "All";
 
-    function getISTDateString(offsetDays = 0) {
-      const now = new Date();
-      const istString = now.toLocaleString("en-CA", {
+    function getISTDate(offsetDays = 0) {
+      const ist = new Date().toLocaleString("en-CA", {
         timeZone: "Asia/Kolkata",
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
       });
-      const [y, m, d] = istString.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
-      return dt.toISOString().slice(0, 10);
+      const [y, m, d] = ist.split("-").map(Number);
+      const utc = new Date(Date.UTC(y, m - 1, d + offsetDays));
+      return utc.toISOString().slice(0, 10);
     }
 
-    function updateISTClock() {
-      const timeStr = new Date().toLocaleTimeString("en-IN", {
+    function tickISTClock() {
+      const label = new Date().toLocaleTimeString("en-IN", {
         timeZone: "Asia/Kolkata",
         hour: "2-digit",
         minute: "2-digit",
         hour12: true
       });
-      document.getElementById("istClock").textContent = `${timeStr} IST`;
+      document.getElementById("istClock").textContent = `${label} IST`;
     }
 
-    function loadStore() {
+    function readStore() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: {} };
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        if (!raw.days || typeof raw.days !== "object") raw.days = {};
+        if (!raw.notes || typeof raw.notes !== "object") raw.notes = {};
+        return raw;
       } catch {
-        return { days: {} };
+        return { days: {}, notes: {} };
       }
     }
 
-    function saveStore(store) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    function writeStore(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
 
-    function daysBetween(dateA, dateB) {
-      const a = new Date(dateA + "T00:00:00Z");
-      const b = new Date(dateB + "T00:00:00Z");
+    function diffDays(fromDate, toDate) {
+      const a = new Date(fromDate + "T00:00:00Z");
+      const b = new Date(toDate + "T00:00:00Z");
       return Math.round((b - a) / 86400000);
     }
 
-    function runRolloverToToday() {
-      const today = getISTDateString(0);
-      const store = loadStore();
+    function rolloverUnfinishedToToday() {
+      const today = getISTDate(0);
+      const store = readStore();
       if (!store.days[today]) store.days[today] = [];
 
-      const existingIds = new Set(store.days[today].map(t => t.originId || t.id));
-      const pastDates = Object.keys(store.days).filter(d => d < today).sort();
+      const presentIds = new Set(store.days[today].map(t => t.originId || t.id));
+      const earlierDates = Object.keys(store.days).filter(d => d < today).sort();
 
-      let changed = false;
-      for (const d of pastDates) {
-        for (const task of store.days[d]) {
-          const rootId = task.originId || task.id;
-          if (!task.done && !existingIds.has(rootId)) {
-            const originDate = task.originDate || d;
+      let updated = false;
+      for (const d of earlierDates) {
+        for (const item of store.days[d]) {
+          const rootId = item.originId || item.id;
+          if (!item.done && !presentIds.has(rootId)) {
+            const originDate = item.originDate || d;
             store.days[today].push({
               id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
               originId: rootId,
               originDate,
-              text: task.text,
-              para: task.para,
+              text: item.text,
+              para: item.para,
               bucket: "queue",
-              done: false,
-              rolloverDays: daysBetween(originDate, today)
+              done: false
             });
-            existingIds.add(rootId);
-            changed = true;
+            presentIds.add(rootId);
+            updated = true;
           }
         }
       }
-      if (changed) saveStore(store);
+      if (updated) writeStore(store);
     }
 
-    function checkBackupReminder() {
+    function updateBackupStatus() {
       const last = localStorage.getItem(BACKUP_KEY);
-      const today = getISTDateString(0);
+      const today = getISTDate(0);
       const banner = document.getElementById("backupBanner");
-      if (!last || daysBetween(last, today) >= 7) {
-        banner.classList.add("show");
-      } else {
-        banner.classList.remove("show");
-      }
-    }
+      const kpiBackup = document.getElementById("kpiBackup");
 
-    function renderFilterPills(allTasks) {
-      const bar = document.getElementById("filterBar");
-      bar.innerHTML = "";
-
-      for (const cat of PARA_CATEGORIES) {
-        const count = cat === "All"
-          ? allTasks.length
-          : allTasks.filter(t => t.para === cat).length;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `pill${activeParaFilter === cat ? " active" : ""}`;
-        btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", activeParaFilter === cat ? "true" : "false");
-
-        const label = document.createElement("span");
-        label.textContent = cat;
-
-        const badge = document.createElement("span");
-        badge.className = "count";
-        badge.textContent = count;
-
-        btn.append(label, badge);
-        btn.addEventListener("click", () => {
-          activeParaFilter = cat;
-          if (cat !== "All") {
-            document.getElementById("paraSelect").value = cat;
-          }
-          render();
-        });
-
-        bar.appendChild(btn);
-      }
-    }
-
-    function render() {
-      document.getElementById("datePicker").value = currentDate;
-      const store = loadStore();
-      const allTasks = store.days[currentDate] || [];
-
-      renderFilterPills(allTasks);
-
-      const visibleTasks = activeParaFilter === "All"
-        ? allTasks
-        : allTasks.filter(t => t.para === activeParaFilter);
-
-      const totalTop3 = allTasks.filter(t => t.bucket === "top3");
-      const top3 = visibleTasks.filter(t => t.bucket === "top3");
-      const queue = visibleTasks.filter(t => t.bucket !== "top3");
-
-      document.getElementById("top3Count").textContent = totalTop3.length;
-
-      const filterSuffix = activeParaFilter === "All" ? "" : ` in ${activeParaFilter}`;
-      renderList(
-        document.getElementById("top3List"),
-        top3,
-        `No Top 3 focus tasks pinned${filterSuffix} for this date.`
-      );
-      renderList(
-        document.getElementById("queueList"),
-        queue,
-        `No queued tasks${filterSuffix} for this date.`
-      );
-    }
-
-    function renderList(container, items, emptyMsg) {
-      container.innerHTML = "";
-      if (!items.length) {
-        const li = document.createElement("li");
-        li.className = "empty";
-        li.textContent = emptyMsg;
-        container.appendChild(li);
+      if (!last) {
+        banner.classList.add("visible");
+        kpiBackup.textContent = "Not yet exported";
         return;
       }
 
-      for (const task of items) {
-        const age = task.originDate ? daysBetween(task.originDate, currentDate) : 0;
-        const isStale = !task.done && age >= 3;
+      const daysAgo = diffDays(last, today);
+      if (daysAgo >= 7) {
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+
+      kpiBackup.textContent = daysAgo === 0 ? "Today" : `${daysAgo}d ago (${last})`;
+    }
+
+    function renderKPIs(tasks) {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const focusCount = tasks.filter(t => t.bucket === "top3").length;
+      const staleCount = tasks.filter(t => !t.done && t.originDate && diffDays(t.originDate, activeDate) >= 3).length;
+
+      document.getElementById("kpiDone").textContent = `${done} / ${total}`;
+      document.getElementById("kpiPct").textContent = `${pct}%`;
+      document.getElementById("kpiProgress").style.width = `${pct}%`;
+      document.getElementById("kpiFocus").textContent = `${focusCount} / 3`;
+      document.getElementById("kpiStale").textContent = String(staleCount);
+
+      const staleWrap = document.getElementById("kpiStaleWrap");
+      staleWrap.className = staleCount > 0 ? "kpi-val warn" : "kpi-val";
+    }
+
+    function renderFilters(tasks) {
+      const strip = document.getElementById("filterStrip");
+      strip.innerHTML = "";
+
+      for (const name of PARA_BUCKETS) {
+        const count = name === "All"
+          ? tasks.length
+          : tasks.filter(t => t.para === name).length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `filter-pill${activeFilter === name ? " active" : ""}`;
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = name;
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "badge";
+        countSpan.textContent = count;
+
+        btn.append(textSpan, countSpan);
+        btn.addEventListener("click", () => {
+          activeFilter = name;
+          if (name !== "All") {
+            document.getElementById("paraSelect").value = name;
+          }
+          renderApp();
+        });
+
+        strip.appendChild(btn);
+      }
+    }
+
+    function renderApp() {
+      document.getElementById("datePicker").value = activeDate;
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+
+      renderKPIs(tasks);
+      renderFilters(tasks);
+      updateBackupStatus();
+
+      document.getElementById("dailyNotes").value = store.notes[activeDate] || "";
+
+      const filtered = activeFilter === "All"
+        ? tasks
+        : tasks.filter(t => t.para === activeFilter);
+
+      const allTop3 = tasks.filter(t => t.bucket === "top3");
+      const top3 = filtered.filter(t => t.bucket === "top3");
+      const queue = filtered.filter(t => t.bucket !== "top3");
+
+      document.getElementById("top3Count").textContent = allTop3.length;
+
+      const doneCount = tasks.filter(t => t.done).length;
+      const clearBtn = document.getElementById("clearCompletedBtn");
+      clearBtn.disabled = doneCount === 0;
+      clearBtn.textContent = doneCount > 0 ? `Clear Completed (${doneCount})` : "Clear Completed";
+
+      const suffix = activeFilter === "All" ? "" : ` in ${activeFilter}`;
+      renderTaskList(
+        document.getElementById("top3List"),
+        top3,
+        `No Top 3 focus tasks pinned${suffix}.`
+      );
+      renderTaskList(
+        document.getElementById("queueList"),
+        queue,
+        `No queued tasks${suffix} for this date.`
+      );
+    }
+
+    function renderTaskList(ul, list, emptyText) {
+      ul.innerHTML = "";
+      if (!list.length) {
+        const li = document.createElement("li");
+        li.className = "empty-note";
+        li.textContent = emptyText;
+        ul.appendChild(li);
+        return;
+      }
+
+      for (const task of list) {
+        const age = task.originDate ? diffDays(task.originDate, activeDate) : 0;
+        const stale = !task.done && age >= 3;
 
         const li = document.createElement("li");
-        li.className = `task-item${task.done ? " done" : ""}${isStale ? " stale" : ""}`;
+        li.className = `task-row${task.done ? " done" : ""}${stale ? " stale" : ""}`;
 
         const left = document.createElement("div");
-        left.className = "task-left";
+        left.className = "task-main";
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = !!task.done;
-        cb.addEventListener("change", () => toggleDone(task.id));
+        cb.addEventListener("change", () => toggleTaskDone(task.id));
 
-        const span = document.createElement("span");
-        span.className = "task-text";
-        span.textContent = task.text;
+        const lbl = document.createElement("span");
+        lbl.className = "task-label";
+        lbl.textContent = task.text;
+        lbl.title = "Click to rename task";
+        lbl.addEventListener("click", () => startInlineEdit(lbl, task.id));
 
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = task.para;
+        const chip = document.createElement("span");
+        chip.className = "para-chip";
+        chip.textContent = task.para;
+        chip.title = "Click to switch PARA bucket";
+        chip.addEventListener("click", () => cycleParaBucket(task.id));
 
-        left.append(cb, span, tag);
+        left.append(cb, lbl, chip);
 
-        if (isStale) {
-          const stale = document.createElement("span");
-          stale.className = "stale-badge";
-          stale.textContent = `${age}d rollover`;
-          left.appendChild(stale);
+        if (stale) {
+          const sChip = document.createElement("span");
+          sChip.className = "stale-chip";
+          sChip.textContent = `${age}d`;
+          sChip.title = `Rolled over for ${age} days`;
+          left.appendChild(sChip);
         }
 
-        const actions = document.createElement("div");
-        actions.className = "task-actions";
+        const btns = document.createElement("div");
+        btns.className = "task-btns";
 
-        const moveBtn = document.createElement("button");
-        moveBtn.className = "icon-btn";
-        moveBtn.textContent = task.bucket === "top3" ? "To Queue" : "Top 3";
-        moveBtn.addEventListener("click", () => toggleBucket(task.id));
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = "btn-sm";
+        pinBtn.textContent = task.bucket === "top3" ? "Queue" : "Top 3";
+        pinBtn.title = task.bucket === "top3" ? "Move back to Queue" : "Pin to Top 3 Focus";
+        pinBtn.addEventListener("click", () => switchBucket(task.id));
 
         const delBtn = document.createElement("button");
-        delBtn.className = "icon-btn";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", () => deleteTask(task.id));
+        delBtn.type = "button";
+        delBtn.className = "btn-sm btn-del";
+        delBtn.textContent = "Del";
+        delBtn.title = "Delete task";
+        delBtn.addEventListener("click", () => removeTask(task.id));
 
-        actions.append(moveBtn, delBtn);
-        li.append(left, actions);
-        container.appendChild(li);
+        btns.append(pinBtn, delBtn);
+        li.append(left, btns);
+        ul.appendChild(li);
       }
     }
 
-    function addTask() {
+    function startInlineEdit(labelEl, id) {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "inline-edit-input";
+      input.value = item.text;
+
+      let committed = false;
+      const finish = (save) => {
+        if (committed) return;
+        committed = true;
+        const nextText = input.value.trim();
+        if (save && nextText && nextText !== item.text) {
+          item.text = nextText;
+          writeStore(store);
+        }
+        renderApp();
+      };
+
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") finish(true);
+        if (e.key === "Escape") finish(false);
+      });
+      input.addEventListener("blur", () => finish(true));
+
+      labelEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function cycleParaBucket(id) {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
+
+      const idx = PARA_CYCLE.indexOf(item.para);
+      item.para = PARA_CYCLE[(idx + 1) % PARA_CYCLE.length];
+      writeStore(store);
+      renderApp();
+    }
+
+    function createTask() {
       const input = document.getElementById("taskInput");
       const text = input.value.trim();
       if (!text) return;
@@ -605,215 +1015,243 @@
       const para = document.getElementById("paraSelect").value;
       let bucket = document.getElementById("bucketSelect").value;
 
-      const store = loadStore();
-      if (!store.days[currentDate]) store.days[currentDate] = [];
+      const store = readStore();
+      if (!store.days[activeDate]) store.days[activeDate] = [];
 
-      const top3Count = store.days[currentDate].filter(t => t.bucket === "top3").length;
+      const top3Count = store.days[activeDate].filter(t => t.bucket === "top3").length;
       if (bucket === "top3" && top3Count >= 3) {
-        alert("Top 3 Focus is capped at 3 tasks. Adding to Queue instead.");
+        alert("Top 3 Focus already has 3 tasks. Adding to Queue instead.");
         bucket = "queue";
       }
 
       const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
-      store.days[currentDate].push({
+      store.days[activeDate].push({
         id,
         originId: id,
-        originDate: currentDate,
+        originDate: activeDate,
         text,
         para,
         bucket,
         done: false
       });
 
-      saveStore(store);
+      writeStore(store);
       input.value = "";
-      render();
+      renderApp();
     }
 
-    function toggleDone(id) {
-      const store = loadStore();
-      const tasks = store.days[currentDate] || [];
-      const target = tasks.find(t => t.id === id);
-      if (target) {
-        target.done = !target.done;
-        const rootId = target.originId || target.id;
-        for (const d of Object.keys(store.days)) {
-          for (const t of store.days[d]) {
-            if ((t.originId || t.id) === rootId) t.done = target.done;
-          }
+    function toggleTaskDone(id) {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
+
+      item.done = !item.done;
+      const rootId = item.originId || item.id;
+      for (const d of Object.keys(store.days)) {
+        for (const t of store.days[d]) {
+          if ((t.originId || t.id) === rootId) t.done = item.done;
         }
-        saveStore(store);
-        render();
       }
+      writeStore(store);
+      renderApp();
     }
 
-    function toggleBucket(id) {
-      const store = loadStore();
-      const tasks = store.days[currentDate] || [];
-      const target = tasks.find(t => t.id === id);
-      if (!target) return;
+    function switchBucket(id) {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const item = tasks.find(t => t.id === id);
+      if (!item) return;
 
-      if (target.bucket !== "top3") {
-        const top3Count = tasks.filter(t => t.bucket === "top3").length;
-        if (top3Count >= 3) {
-          alert("Top 3 Focus already has 3 items. Move one back to Queue first.");
+      if (item.bucket !== "top3") {
+        if (tasks.filter(t => t.bucket === "top3").length >= 3) {
+          alert("Top 3 Focus is full (3/3). Move one item back to Queue first.");
           return;
         }
-        target.bucket = "top3";
+        item.bucket = "top3";
       } else {
-        target.bucket = "queue";
+        item.bucket = "queue";
       }
-      saveStore(store);
-      render();
+      writeStore(store);
+      renderApp();
     }
 
-    function deleteTask(id) {
-      const store = loadStore();
-      store.days[currentDate] = (store.days[currentDate] || []).filter(t => t.id !== id);
-      saveStore(store);
-      render();
+    function removeTask(id) {
+      const store = readStore();
+      store.days[activeDate] = (store.days[activeDate] || []).filter(t => t.id !== id);
+      writeStore(store);
+      renderApp();
     }
 
-    function exportJSON() {
-      const store = loadStore();
-      const today = getISTDateString(0);
+    function clearCompleted() {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const remaining = tasks.filter(t => !t.done);
+      if (remaining.length === tasks.length) return;
+      store.days[activeDate] = remaining;
+      writeStore(store);
+      renderApp();
+    }
+
+    function downloadJSON() {
+      const store = readStore();
+      const today = getISTDate(0);
       localStorage.setItem(BACKUP_KEY, today);
-      checkBackupReminder();
+      updateBackupStatus();
 
       const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `daily-triage-ist-${today}.json`;
-      a.click();
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `daily-triage-ist-${today}.json`;
+      link.click();
       URL.revokeObjectURL(url);
     }
 
-    function importJSON(file) {
+    function uploadJSON(file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = ev => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed.days !== "object") throw new Error("Invalid archive");
-          saveStore(parsed);
-          runRolloverToToday();
-          render();
-          alert("Archive imported successfully.");
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed.days !== "object") throw new Error("Invalid archive format");
+          if (!parsed.notes || typeof parsed.notes !== "object") parsed.notes = {};
+          writeStore(parsed);
+          rolloverUnfinishedToToday();
+          renderApp();
+          alert("Backup imported.");
         } catch (err) {
-          alert("Failed to import JSON: " + err.message);
+          alert("Import error: " + err.message);
         }
       };
       reader.readAsText(file);
     }
 
-    function buildDigest() {
-      const store = loadStore();
-      const tasks = store.days[currentDate] || [];
-      const buckets = ["YouTube", "WordPress", "MBA 2027", "Personal / Ops"];
-      const lines = [`DAILY TRIAGE DIGEST — ${currentDate} (11:00 PM IST)`, ""];
+    function generateDigest() {
+      const store = readStore();
+      const tasks = store.days[activeDate] || [];
+      const note = (store.notes[activeDate] || "").trim();
+      const out = [`DAILY TRIAGE DIGEST — ${activeDate} (11:00 PM IST)`, ""];
 
       const top3 = tasks.filter(t => t.bucket === "top3");
-      lines.push("TOP 3 FOCUS:");
-      if (!top3.length) lines.push("- (None)");
-      top3.forEach(t => lines.push(`- [${t.done ? "x" : " "}] (${t.para}) ${t.text}`));
-      lines.push("");
+      out.push("TOP 3 FOCUS:");
+      if (!top3.length) out.push("- (None)");
+      top3.forEach(t => out.push(`- [${t.done ? "x" : " "}] (${t.para}) ${t.text}`));
+      out.push("");
 
-      lines.push("PARA ROUTING SUMMARY:");
-      for (const b of buckets) {
+      out.push("PARA SUMMARY:");
+      for (const b of PARA_CYCLE) {
         const items = tasks.filter(t => t.para === b);
         if (!items.length) continue;
-        lines.push(`${b}:`);
-        items.forEach(t => lines.push(`  - [${t.done ? "x" : " "}] ${t.text}`));
+        out.push(`${b}:`);
+        items.forEach(t => out.push(`  - [${t.done ? "x" : " "}] ${t.text}`));
       }
 
-      const pending = tasks.filter(t => !t.done).length;
-      lines.push("", `Pending items set to roll forward: ${pending}`);
-      return lines.join("\n");
+      if (note) {
+        out.push("", "SCRATCHPAD NOTES:", note);
+      }
+
+      const openCount = tasks.filter(t => !t.done).length;
+      out.push("", `Unfinished tasks rolling forward: ${openCount}`);
+      return out.join("\n");
     }
 
-    function runSearch(query) {
-      const out = document.getElementById("searchResults");
+    function filterAllDates(query) {
+      const out = document.getElementById("searchOutput");
       const q = query.trim().toLowerCase();
       if (!q) {
-        out.textContent = "";
+        out.innerHTML = "";
         return;
       }
-      const store = loadStore();
-      const matches = [];
+      const store = readStore();
+      const hits = [];
       for (const d of Object.keys(store.days).sort().reverse()) {
         for (const t of store.days[d]) {
           if (t.text.toLowerCase().includes(q) || t.para.toLowerCase().includes(q)) {
-            matches.push(`${d} [${t.done ? "Done" : "Open"}] (${t.para}): ${t.text}`);
+            hits.push(`${d} · [${t.done ? "Done" : "Open"}] · ${t.para}: ${t.text}`);
           }
         }
       }
-      out.innerHTML = matches.length
-        ? matches.slice(0, 12).map(m => `<div>${m}</div>`).join("")
-        : "No matching tasks found across dates.";
+      for (const d of Object.keys(store.notes).sort().reverse()) {
+        const n = store.notes[d];
+        if (n && n.toLowerCase().includes(q)) {
+          hits.push(`${d} · [Note] · ${n.slice(0, 90)}${n.length > 90 ? "..." : ""}`);
+        }
+      }
+      out.innerHTML = hits.length
+        ? hits.slice(0, 12).map(h => `<div>${h}</div>`).join("")
+        : "<div>No matching tasks or notes across dates.</div>";
     }
 
-    // Event bindings
-    document.getElementById("addTaskBtn").addEventListener("click", addTask);
+    // Bindings
+    document.getElementById("addTaskBtn").addEventListener("click", createTask);
     document.getElementById("taskInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") addTask();
+      if (e.key === "Enter") createTask();
+    });
+
+    document.getElementById("clearCompletedBtn").addEventListener("click", clearCompleted);
+
+    document.getElementById("dailyNotes").addEventListener("input", e => {
+      const store = readStore();
+      store.notes[activeDate] = e.target.value;
+      writeStore(store);
+      document.getElementById("notesStatus").textContent = "Saved";
     });
 
     document.getElementById("datePicker").addEventListener("change", e => {
       if (e.target.value) {
-        currentDate = e.target.value;
-        render();
+        activeDate = e.target.value;
+        renderApp();
       }
     });
 
     document.getElementById("prevDayBtn").addEventListener("click", () => {
-      const dt = new Date(currentDate + "T00:00:00Z");
+      const dt = new Date(activeDate + "T00:00:00Z");
       dt.setUTCDate(dt.getUTCDate() - 1);
-      currentDate = dt.toISOString().slice(0, 10);
-      render();
+      activeDate = dt.toISOString().slice(0, 10);
+      renderApp();
     });
 
     document.getElementById("nextDayBtn").addEventListener("click", () => {
-      const dt = new Date(currentDate + "T00:00:00Z");
+      const dt = new Date(activeDate + "T00:00:00Z");
       dt.setUTCDate(dt.getUTCDate() + 1);
-      currentDate = dt.toISOString().slice(0, 10);
-      render();
+      activeDate = dt.toISOString().slice(0, 10);
+      renderApp();
     });
 
     document.getElementById("todayBtn").addEventListener("click", () => {
-      currentDate = getISTDateString(0);
-      render();
+      activeDate = getISTDate(0);
+      renderApp();
     });
 
-    document.getElementById("exportBtn").addEventListener("click", exportJSON);
-    document.getElementById("bannerExportBtn").addEventListener("click", exportJSON);
+    document.getElementById("exportBtn").addEventListener("click", downloadJSON);
+    document.getElementById("bannerExportBtn").addEventListener("click", downloadJSON);
     document.getElementById("importBtn").addEventListener("click", () => {
       document.getElementById("importFile").click();
     });
     document.getElementById("importFile").addEventListener("change", e => {
-      importJSON(e.target.files[0]);
+      uploadJSON(e.target.files[0]);
       e.target.value = "";
     });
 
-    const dialog = document.getElementById("digestDialog");
+    const digestDialog = document.getElementById("digestDialog");
     document.getElementById("digestBtn").addEventListener("click", () => {
-      document.getElementById("digestOutput").textContent = buildDigest();
-      dialog.showModal();
+      document.getElementById("digestOutput").textContent = generateDigest();
+      digestDialog.showModal();
     });
-    document.getElementById("closeDigestBtn").addEventListener("click", () => dialog.close());
+    document.getElementById("closeDigestBtn").addEventListener("click", () => digestDialog.close());
     document.getElementById("copyDigestBtn").addEventListener("click", async () => {
       await navigator.clipboard.writeText(document.getElementById("digestOutput").textContent);
-      alert("Digest copied to clipboard.");
+      alert("Digest copied.");
     });
 
-    document.getElementById("searchInput").addEventListener("input", e => runSearch(e.target.value));
+    document.getElementById("searchInput").addEventListener("input", e => filterAllDates(e.target.value));
 
-    // Init
-    updateISTClock();
-    setInterval(updateISTClock, 30000);
-    runRolloverToToday();
-    checkBackupReminder();
-    render();
+    // Boot
+    tickISTClock();
+    setInterval(tickISTClock, 30000);
+    rolloverUnfinishedToToday();
+    renderApp();
   </script>
 </body>
 </html>
