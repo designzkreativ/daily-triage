@@ -6,40 +6,90 @@
   <title>Daily Triage — IST Command Center</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1f242e;
-      --border: #2a303c;
-      --text: #e6eaf2;
-      --muted: #8b95a5;
-      --accent: #f5a623;
-      --accent-soft: rgba(245, 166, 35, 0.14);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --success: #22c55e;
-      --success-soft: rgba(34, 197, 94, 0.14);
-      --yt: #ef4444;
+      /* Dark Mode — Deep Obsidian & Slate Elevation */
+      --bg: #0b0d11;
+      --surface: #131720;
+      --surface-2: #1b212e;
+      --surface-hover: #222938;
+      --border: #273042;
+      --border-strong: #37435c;
+      --text: #eef2f8;
+      --muted: #94a3b8;
+
+      /* Primary Amber Accent */
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-ink: #0b0d11;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+
+      /* Semantic Status */
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+
+      /* PARA Category Tokens (Dark) */
+      --yt: #fb7185;
+      --yt-bg: rgba(251, 113, 133, 0.12);
+      --yt-border: rgba(251, 113, 133, 0.32);
+
       --wp: #38bdf8;
-      --mba: #a78bfa;
+      --wp-bg: rgba(56, 189, 248, 0.12);
+      --wp-border: rgba(56, 189, 248, 0.32);
+
+      --mba: #c084fc;
+      --mba-bg: rgba(192, 132, 252, 0.12);
+      --mba-border: rgba(192, 132, 252, 0.32);
+
       --ops: #34d399;
+      --ops-bg: rgba(52, 211, 153, 0.12);
+      --ops-border: rgba(52, 211, 153, 0.32);
+
       --radius: 10px;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
     }
 
     html[data-theme="light"] {
-      --bg: #f4f6f9;
+      /* Light Mode — Warm Stone Canvas & Crisp White Cards */
+      --bg: #f3f5f8;
       --surface: #ffffff;
       --surface-2: #eef1f6;
-      --border: #d8dee8;
-      --text: #161b22;
-      --muted: #57606a;
+      --surface-hover: #e4e9f2;
+      --border: #d5dce6;
+      --border-strong: #b8c4d4;
+      --text: #111827;
+      --muted: #526075;
+
+      /* Primary Amber Accent (Light-calibrated for WCAG AA) */
       --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.12);
+      --accent-hover: #b45309;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(217, 119, 6, 0.11);
+
+      /* Semantic Status */
       --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.1);
-      --success: #16a34a;
-      --success-soft: rgba(22, 163, 74, 0.1);
-      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.11);
+
+      /* PARA Category Tokens (Light) */
+      --yt: #e11d48;
+      --yt-bg: rgba(225, 29, 72, 0.09);
+      --yt-border: rgba(225, 29, 72, 0.28);
+
+      --wp: #0284c7;
+      --wp-bg: rgba(2, 132, 199, 0.09);
+      --wp-border: rgba(2, 132, 199, 0.28);
+
+      --mba: #7c3aed;
+      --mba-bg: rgba(124, 58, 237, 0.09);
+      --mba-border: rgba(124, 58, 237, 0.28);
+
+      --ops: #059669;
+      --ops-bg: rgba(5, 150, 105, 0.09);
+      --ops-border: rgba(5, 150, 105, 0.28);
+
+      --shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -152,14 +202,23 @@
       flex-shrink: 0;
     }
 
-    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.primary {
       background: var(--accent);
-      color: #111;
+      color: var(--accent-ink);
       border-color: var(--accent);
       font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
 
     button.sync-linked {
@@ -325,10 +384,10 @@
       background: var(--accent-soft);
     }
 
-    .preview-chip[data-para="YouTube"] { color: var(--yt); border-color: rgba(239, 68, 68, 0.45); }
-    .preview-chip[data-para="WordPress"] { color: var(--wp); border-color: rgba(56, 189, 248, 0.45); }
-    .preview-chip[data-para="MBA 2027"] { color: var(--mba); border-color: rgba(167, 139, 250, 0.45); }
-    .preview-chip[data-para="Personal / Ops"] { color: var(--ops); border-color: rgba(52, 211, 153, 0.45); }
+    .preview-chip[data-para="YouTube"] { color: var(--yt); background: var(--yt-bg); border-color: var(--yt-border); }
+    .preview-chip[data-para="WordPress"] { color: var(--wp); background: var(--wp-bg); border-color: var(--wp-border); }
+    .preview-chip[data-para="MBA 2027"] { color: var(--mba); background: var(--mba-bg); border-color: var(--mba-border); }
+    .preview-chip[data-para="Personal / Ops"] { color: var(--ops); background: var(--ops-bg); border-color: var(--ops-border); }
 
     .shortcut-hint {
       font-size: 0.74rem;
@@ -419,7 +478,7 @@
 
     .pill.active {
       background: var(--accent);
-      color: #111;
+      color: var(--accent-ink);
       border-color: var(--accent);
       font-weight: 600;
     }
@@ -474,7 +533,7 @@
     }
 
     .search-clear-btn.visible { display: inline-flex; }
-    .search-clear-btn:hover { color: var(--text); }
+    .search-clear-btn:hover { color: var(--text); background: transparent; }
 
     /* Task List */
     .task-list {
@@ -493,6 +552,10 @@
       justify-content: space-between;
       gap: 10px;
       transition: border-color 0.15s;
+    }
+
+    .task-item:hover {
+      border-color: var(--border-strong);
     }
 
     .task-item.stale {
@@ -551,10 +614,10 @@
       white-space: nowrap;
     }
 
-    .para-badge[data-para="YouTube"] { color: var(--yt); border-color: rgba(239, 68, 68, 0.35); }
-    .para-badge[data-para="WordPress"] { color: var(--wp); border-color: rgba(56, 189, 248, 0.35); }
-    .para-badge[data-para="MBA 2027"] { color: var(--mba); border-color: rgba(167, 139, 250, 0.35); }
-    .para-badge[data-para="Personal / Ops"] { color: var(--ops); border-color: rgba(52, 211, 153, 0.35); }
+    .para-badge[data-para="YouTube"] { color: var(--yt); background: var(--yt-bg); border-color: var(--yt-border); }
+    .para-badge[data-para="WordPress"] { color: var(--wp); background: var(--wp-bg); border-color: var(--wp-border); }
+    .para-badge[data-para="MBA 2027"] { color: var(--mba); background: var(--mba-bg); border-color: var(--mba-border); }
+    .para-badge[data-para="Personal / Ops"] { color: var(--ops); background: var(--ops-bg); border-color: var(--ops-border); }
 
     .stale-tag {
       font-size: 0.72rem;
