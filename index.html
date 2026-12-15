@@ -155,4 +155,1299 @@
     /* 4-Card KPI Strip */
     .kpi-grid {
       display: grid;
-      grid
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Two-Column Split Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .left-rail {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Quick Capture */
+    .capture-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .capture-form input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .capture-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .capture-row select { flex: 1; }
+
+    .shortcut-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .shortcut-hint code {
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    /* Top 3 Focus List */
+    .top3-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top3-slot {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top3-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* Scratchpad */
+    .scratchpad-body { margin-top: 8px; }
+    .scratchpad-body.collapsed { display: none; }
+    .scratchpad-body textarea {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Right Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 210px;
+      max-width: 340px;
+    }
+
+    .search-box input { width: 100%; }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .task-item.stale {
+      border-left: 3px solid var(--danger);
+      background: linear-gradient(90deg, var(--danger-soft), var(--surface) 35%);
+    }
+
+    .task-item.done { opacity: 0.62; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 0.9rem;
+      word-break: break-word;
+      cursor: text;
+      flex: 1;
+    }
+
+    .task-rename-input {
+      flex: 1;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .para-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .para-badge[data-para="YouTube"] { color: var(--yt); border-color: rgba(239, 68, 68, 0.35); }
+    .para-badge[data-para="WordPress"] { color: var(--wp); border-color: rgba(56, 189, 248, 0.35); }
+    .para-badge[data-para="MBA 2027"] { color: var(--mba); border-color: rgba(167, 139, 250, 0.35); }
+    .para-badge[data-para="Personal / Ops"] { color: var(--ops); border-color: rgba(52, 211, 153, 0.35); }
+
+    .stale-tag {
+      font-size: 0.72rem;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .date-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .icon-btn {
+      padding: 4px 7px;
+      font-size: 0.8rem;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .icon-btn.star-active { color: var(--accent); }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+    }
+
+    /* Digest Modal */
+    dialog {
+      margin: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      max-width: 600px;
+      width: calc(100% - 32px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+    .digest-pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      max-height: 340px;
+      overflow-y: auto;
+      margin: 12px 0;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+    }
+
+    .toast {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .left-rail { position: static; }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .task-item { flex-direction: column; align-items: flex-start; }
+      .task-meta { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Daily Triage</h1>
+        <span class="ist-badge" id="istClock">--:-- IST</span>
+      </div>
+      <div class="toolbar">
+        <button id="prevDayBtn" title="Previous IST Day">&larr;</button>
+        <input type="date" id="datePicker" aria-label="Select IST Date" />
+        <button id="nextDayBtn" title="Next IST Day">&rarr;</button>
+        <button id="todayBtn">Today</button>
+        <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button id="digestBtn">11 PM Digest</button>
+        <button id="exportBtn">Export JSON</button>
+        <button id="importBtn">Import JSON</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button id="pruneBtn" class="danger-btn" title="Prune days older than 90 days">Prune &gt;90d</button>
+        <button id="themeBtn" title="Toggle Light/Dark Mode">Theme</button>
+      </div>
+    </header>
+
+    <!-- Backup / 11 PM Alert Banner -->
+    <div class="banner" id="alertBanner">
+      <span id="alertBannerText"></span>
+      <div style="display:flex; gap:8px;">
+        <button class="primary" id="bannerActionBtn">Action</button>
+        <button id="bannerDismissBtn">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- 4-Card KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Day Tasks</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiDateLabel">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Completed</div>
+        <div class="kpi-value" id="kpiDone">0</div>
+        <div class="kpi-sub" id="kpiRate">0% done</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top 3 Focus</div>
+        <div class="kpi-value" id="kpiTop">0 / 3</div>
+        <div class="kpi-sub">Capped daily priorities</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stale Rollover (&ge;3d)</div>
+        <div class="kpi-value" id="kpiStale">0</div>
+        <div class="kpi-sub">Needs triage or prune</div>
+      </div>
+    </section>
+
+    <!-- Two-Column Split -->
+    <main class="main-grid">
+      <!-- Sticky Left Rail -->
+      <aside class="left-rail">
+        <!-- Quick Capture -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Quick Capture</h2>
+          </div>
+          <form class="capture-form" id="captureForm">
+            <input
+              type="text"
+              id="taskInput"
+              placeholder="Add task... (e.g. Edit video !top #yt)"
+              autocomplete="off"
+              required
+            />
+            <div class="capture-row">
+              <select id="paraSelect" aria-label="PARA Category">
+                <option value="YouTube">YouTube</option>
+                <option value="WordPress">WordPress</option>
+                <option value="MBA 2027">MBA 2027</option>
+                <option value="Personal / Ops" selected>Personal / Ops</option>
+              </select>
+              <button type="submit" class="primary">Add Task</button>
+            </div>
+            <div class="shortcut-hint">
+              Shortcuts: <code>!top</code> (Focus) &middot; <code>#yt</code> <code>#wp</code> <code>#mba</code> <code>#ops</code>
+            </div>
+          </form>
+        </section>
+
+        <!-- Top 3 Focus -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Top 3 Focus</h2>
+            <span class="kpi-sub" id="top3Counter">0 / 3</span>
+          </div>
+          <div class="top3-list" id="top3Container"></div>
+        </section>
+
+        <!-- Collapsible Daily Scratchpad -->
+        <section class="panel">
+          <div class="panel-header" style="margin-bottom:0;">
+            <h2 class="panel-title">Daily Scratchpad</h2>
+            <button type="button" id="toggleScratchpadBtn">Collapse</button>
+          </div>
+          <div class="scratchpad-body" id="scratchpadBody">
+            <textarea
+              id="scratchpadInput"
+              placeholder="Quick IST notes, links, or triage thoughts (auto-saved with 250 ms debounce)..."
+            ></textarea>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Workspace -->
+      <section class="workspace">
+        <div class="filter-bar">
+          <div class="pills" id="paraPills">
+            <button type="button" class="pill active" data-filter="All">All</button>
+            <button type="button" class="pill" data-filter="YouTube">YouTube</button>
+            <button type="button" class="pill" data-filter="WordPress">WordPress</button>
+            <button type="button" class="pill" data-filter="MBA 2027">MBA 2027</button>
+            <button type="button" class="pill" data-filter="Personal / Ops">Personal / Ops</button>
+          </div>
+          <div class="search-box">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search current day or across all IST dates..."
+              aria-label="Search tasks"
+            />
+            <button type="button" id="clearCompletedBtn" class="danger-btn">Clear Done</button>
+          </div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 11:00 PM IST PARA Digest Modal -->
+  <dialog id="digestDialog">
+    <div class="panel-header">
+      <h2 class="panel-title">11:00 PM IST — PARA Handoff Digest</h2>
+      <button type="button" id="closeDigestBtn">Close</button>
+    </div>
+    <pre class="digest-pre" id="digestOutput"></pre>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="primary" id="copyDigestBtn">Copy Markdown</button>
+    </div>
+  </dialog>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'daily_triage_ist_v1';
+      const BACKUP_KEY = 'daily_triage_last_backup_ist';
+      const THEME_KEY = 'daily_triage_theme_v1';
+      const PARA_CATEGORIES = ['YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
+      const PARA_SHORTCUTS = {
+        '#yt': 'YouTube',
+        '#wp': 'WordPress',
+        '#mba': 'MBA 2027',
+        '#ops': 'Personal / Ops'
+      };
+
+      // --- Utility: Debounce with immediate flush ---
+      function debounce(fn, wait = 250) {
+        let timer = null;
+        let lastArgs = null;
+        function debounced(...args) {
+          lastArgs = args;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
+            fn.apply(this, lastArgs);
+          }, wait);
+        }
+        debounced.flush = function () {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+            fn.apply(this, lastArgs);
+          }
+        };
+        return debounced;
+      }
+
+      // --- Utility: IST Date & Time ---
+      function getISTNow() {
+        const now = new Date();
+        const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+        return new Date(utc + 5.5 * 3600000);
+      }
+
+      function formatISTDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayIST() {
+        return formatISTDateKey(getISTNow());
+      }
+
+      function addDays(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + delta));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function diffDays(olderDateStr, newerDateStr) {
+        if (!olderDateStr || !newerDateStr) return 0;
+        const t1 = Date.parse(olderDateStr + 'T00:00:00Z');
+        const t2 = Date.parse(newerDateStr + 'T00:00:00Z');
+        return Math.floor((t2 - t1) / 86400000);
+      }
+
+      // --- State & Storage ---
+      let state = {
+        days: {} // { "YYYY-MM-DD": { tasks: [...], scratchpad: "" } }
+      };
+      let activeDate = getTodayIST();
+      let activeFilter = 'All';
+      let searchQuery = '';
+      let undoStack = [];
+      let redoStack = [];
+      const MAX_HISTORY = 30;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.days = parsed.days || parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to parse localStorage:', err);
+        }
+        ensureDay(activeDate);
+        rolloverUnfinishedTasks();
+      }
+
+      function ensureDay(dateKey) {
+        if (!state.days[dateKey]) {
+          state.days[dateKey] = { tasks: [], scratchpad: '' };
+        }
+        if (!Array.isArray(state.days[dateKey].tasks)) {
+          state.days[dateKey].tasks = [];
+        }
+        if (typeof state.days[dateKey].scratchpad !== 'string') {
+          state.days[dateKey].scratchpad = '';
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function pushHistory() {
+        undoStack.push(JSON.stringify(state));
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (!undoStack.length) return;
+        redoStack.push(JSON.stringify(state));
+        state = JSON.parse(undoStack.pop());
+        ensureDay(activeDate);
+        saveState();
+        updateHistoryButtons();
+        render();
+        showToast('Undid last change');
+      }
+
+      function redo() {
+        if (!redoStack.length) return;
+        undoStack.push(JSON.stringify(state));
+        state = JSON.parse(redoStack.pop());
+        ensureDay(activeDate);
+        saveState();
+        updateHistoryButtons();
+        render();
+        showToast('Redid change');
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        document.getElementById('redoBtn').disabled = redoStack.length === 0;
+      }
+
+      // --- Automatic Unfinished Rollover to Today IST ---
+      function rolloverUnfinishedTasks() {
+        const today = getTodayIST();
+        ensureDay(today);
+        const pastDates = Object.keys(state.days)
+          .filter((d) => d < today)
+          .sort();
+
+        if (!pastDates.length) return;
+        const latestPast = pastDates[pastDates.length - 1];
+        const pastTasks = state.days[latestPast].tasks || [];
+        const existingIds = new Set(state.days[today].tasks.map((t) => t.id));
+        let rolledCount = 0;
+
+        pastTasks.forEach((task) => {
+          if (!task.done && !existingIds.has(task.id)) {
+            state.days[today].tasks.push({
+              ...task,
+              top: false,
+              originDate: task.originDate || latestPast
+            });
+            rolledCount++;
+          }
+        });
+
+        if (rolledCount > 0) {
+          saveState();
+          showToast(`Carried forward ${rolledCount} unfinished task(s) from ${latestPast}`);
+        }
+      }
+
+      // --- Quick-Entry Prefix Parser (!top, #yt, #wp, #mba, #ops) ---
+      function parseQuickEntry(rawText, defaultPara) {
+        let text = rawText;
+        let isTop = false;
+        let para = defaultPara;
+
+        if (/(?:^|\s)!top(?=\s|$)/i.test(text)) {
+          isTop = true;
+          text = text.replace(/(?:^|\s)!top(?=\s|$)/gi, ' ');
+        }
+
+        const tagMatch = text.match(/(?:^|\s)(#(?:yt|wp|mba|ops))(?=\s|$)/i);
+        if (tagMatch) {
+          const matchedTag = tagMatch[1].toLowerCase();
+          para = PARA_SHORTCUTS[matchedTag] || para;
+          text = text.replace(/(?:^|\s)#(?:yt|wp|mba|ops)(?=\s|$)/gi, ' ');
+        }
+
+        const title = text.replace(/\s{2,}/g, ' ').trim();
+        return { title, isTop, para };
+      }
+
+      // --- CRUD Operations ---
+      function addTask(rawTitle, selectedPara) {
+        const parsed = parseQuickEntry(rawTitle, selectedPara);
+        if (!parsed.title) return;
+
+        ensureDay(activeDate);
+        const dayTasks = state.days[activeDate].tasks;
+        const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
+
+        let assignTop = false;
+        if (parsed.isTop) {
+          if (activeTopCount >= 3) {
+            showToast('Top 3 Focus is full (3/3) — added to main list');
+          } else {
+            assignTop = true;
+          }
+        }
+
+        pushHistory();
+        dayTasks.unshift({
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: parsed.title,
+          para: parsed.para,
+          done: false,
+          top: assignTop,
+          originDate: activeDate,
+          createdAt: getISTNow().toISOString()
+        });
+
+        saveState();
+        render();
+      }
+
+      function toggleTaskDone(dateKey, id) {
+        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
+        if (!task) return;
+        pushHistory();
+        task.done = !task.done;
+        if (task.done) task.top = false;
+        saveState();
+        render();
+      }
+
+      function toggleTaskTop(dateKey, id) {
+        const dayTasks = state.days[dateKey]?.tasks || [];
+        const task = dayTasks.find((t) => t.id === id);
+        if (!task) return;
+
+        if (!task.top) {
+          if (task.done) {
+            showToast('Reopen task before pinning to Top 3');
+            return;
+          }
+          const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
+          if (activeTopCount >= 3) {
+            showToast('Top 3 Focus cap reached (3/3)');
+            return;
+          }
+        }
+
+        pushHistory();
+        task.top = !task.top;
+        saveState();
+        render();
+      }
+
+      function cycleTaskPara(dateKey, id) {
+        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
+        if (!task) return;
+        pushHistory();
+        const idx = PARA_CATEGORIES.indexOf(task.para);
+        task.para = PARA_CATEGORIES[(idx + 1) % PARA_CATEGORIES.length];
+        saveState();
+        render();
+      }
+
+      function renameTask(dateKey, id, newTitle) {
+        const clean = newTitle.trim();
+        if (!clean) return;
+        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
+        if (!task || task.title === clean) return;
+        pushHistory();
+        task.title = clean;
+        saveState();
+        render();
+      }
+
+      function deleteTask(dateKey, id) {
+        const dayTasks = state.days[dateKey]?.tasks;
+        if (!dayTasks) return;
+        pushHistory();
+        state.days[dateKey].tasks = dayTasks.filter((t) => t.id !== id);
+        saveState();
+        render();
+      }
+
+      function clearCompleted() {
+        ensureDay(activeDate);
+        const before = state.days[activeDate].tasks.length;
+        const remaining = state.days[activeDate].tasks.filter((t) => !t.done);
+        if (remaining.length === before) {
+          showToast('No completed tasks to clear');
+          return;
+        }
+        pushHistory();
+        state.days[activeDate].tasks = remaining;
+        saveState();
+        render();
+        showToast(`Cleared ${before - remaining.length} completed task(s)`);
+      }
+
+      function pruneOldDays() {
+        const cutoff = addDays(getTodayIST(), -90);
+        const keys = Object.keys(state.days);
+        const toRemove = keys.filter((k) => k < cutoff);
+        if (!toRemove.length) {
+          showToast('No entries older than 90 days');
+          return;
+        }
+        pushHistory();
+        toRemove.forEach((k) => delete state.days[k]);
+        saveState();
+        render();
+        showToast(`Pruned ${toRemove.length} day(s) older than 90 days`);
+      }
+
+      // --- Export / Import JSON ---
+      function exportJSON() {
+        const today = getTodayIST();
+        const filename = `daily-triage-${today}.json`;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        localStorage.setItem(BACKUP_KEY, today);
+        checkAlerts();
+        showToast(`Exported ${filename} to Downloads`);
+      }
+
+      function importJSON(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const daysObj = parsed.days || parsed;
+            if (!daysObj || typeof daysObj !== 'object') throw new Error('Invalid structure');
+            pushHistory();
+            state.days = daysObj;
+            ensureDay(activeDate);
+            saveState();
+            render();
+            showToast('JSON backup restored successfully');
+          } catch (err) {
+            showToast('Import failed: invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // --- 11:00 PM IST PARA Digest ---
+      function generateDigestMarkdown() {
+        ensureDay(activeDate);
+        const tasks = state.days[activeDate].tasks;
+        const lines = [`# Daily Triage Digest — ${activeDate} (IST)`, ''];
+
+        PARA_CATEGORIES.forEach((cat) => {
+          const catTasks = tasks.filter((t) => t.para === cat);
+          lines.push(`## ${cat}`);
+          if (!catTasks.length) {
+            lines.push('- _No tasks logged_');
+          } else {
+            catTasks.forEach((t) => {
+              const box = t.done ? '[x]' : '[ ]';
+              const star = t.top ? ' ⭐' : '';
+              lines.push(`- ${box} ${t.title}${star}`);
+            });
+          }
+          lines.push('');
+        });
+
+        const pad = state.days[activeDate].scratchpad.trim();
+        if (pad) {
+          lines.push('## Daily Scratchpad');
+          lines.push(pad);
+        }
+        return lines.join('\n');
+      }
+
+      // --- Alerts (7-day backup reminder & 11 PM IST digest) ---
+      function checkAlerts() {
+        const banner = document.getElementById('alertBanner');
+        const textEl = document.getElementById('alertBannerText');
+        const actionBtn = document.getElementById('bannerActionBtn');
+        const today = getTodayIST();
+        const nowIST = getISTNow();
+        const lastBackup = localStorage.getItem(BACKUP_KEY);
+
+        if (!lastBackup || diffDays(lastBackup, today) >= 7) {
+          textEl.textContent = lastBackup
+            ? `Last JSON backup was ${diffDays(lastBackup, today)} days ago (${lastBackup}). Export a fresh local backup.`
+            : 'No JSON backup recorded yet. Export a local backup to protect your IST task history.';
+          actionBtn.textContent = 'Export Backup';
+          actionBtn.onclick = exportJSON;
+          banner.classList.add('visible');
+          return;
+        }
+
+        if (nowIST.getHours() >= 23 && activeDate === today) {
+          textEl.textContent = 'It is past 11:00 PM IST. Review your PARA handoff digest and export your daily snapshot.';
+          actionBtn.textContent = 'Open Digest';
+          actionBtn.onclick = () => {
+            document.getElementById('digestOutput').textContent = generateDigestMarkdown();
+            document.getElementById('digestDialog').showModal();
+          };
+          banner.classList.add('visible');
+          return;
+        }
+
+        banner.classList.remove('visible');
+      }
+
+      // --- Theme ---
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY) || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem(THEME_KEY, next);
+      }
+
+      // --- Toast ---
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      // --- Render ---
+      function render() {
+        ensureDay(activeDate);
+        document.getElementById('datePicker').value = activeDate;
+
+        const dayData = state.days[activeDate];
+        const dayTasks = dayData.tasks;
+        const doneCount = dayTasks.filter((t) => t.done).length;
+        const topTasks = dayTasks.filter((t) => t.top && !t.done);
+        const staleCount = dayTasks.filter(
+          (t) => !t.done && diffDays(t.originDate || activeDate, activeDate) >= 3
+        ).length;
+
+        // KPIs
+        document.getElementById('kpiTotal').textContent = dayTasks.length;
+        document.getElementById('kpiDateLabel').textContent =
+          activeDate === getTodayIST() ? 'Today (IST)' : activeDate;
+        document.getElementById('kpiDone').textContent = doneCount;
+        const pct = dayTasks.length ? Math.round((doneCount / dayTasks.length) * 100) : 0;
+        document.getElementById('kpiRate').textContent = `${pct}% done`;
+        document.getElementById('kpiTop').textContent = `${topTasks.length} / 3`;
+        document.getElementById('kpiStale').textContent = staleCount;
+
+        // Top 3 Slots
+        const top3Container = document.getElementById('top3Container');
+        document.getElementById('top3Counter').textContent = `${topTasks.length} / 3`;
+        top3Container.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const slot = document.createElement('div');
+          const task = topTasks[i];
+          if (task) {
+            slot.className = 'top3-slot filled';
+            const titleSpan = document.createElement('span');
+            titleSpan.textContent = `${i + 1}. ${task.title}`;
+            const unpinBtn = document.createElement('button');
+            unpinBtn.type = 'button';
+            unpinBtn.className = 'icon-btn';
+            unpinBtn.title = 'Remove from Top 3';
+            unpinBtn.textContent = '✕';
+            unpinBtn.onclick = () => toggleTaskTop(activeDate, task.id);
+            slot.append(titleSpan, unpinBtn);
+          } else {
+            slot.className = 'top3-slot';
+            slot.textContent = `Slot ${i + 1} — Click ★ on any task or use !top`;
+          }
+          top3Container.appendChild(slot);
+        }
+
+        // Scratchpad sync
+        const scratchpadEl = document.getElementById('scratchpadInput');
+        if (document.activeElement !== scratchpadEl) {
+          scratchpadEl.value = dayData.scratchpad || '';
+        }
+
+        // Filter & Search (Cross-date when searchQuery is non-empty)
+        const query = searchQuery.trim().toLowerCase();
+        let entries = [];
+
+        if (query) {
+          Object.keys(state.days)
+            .sort()
+            .reverse()
+            .forEach((dKey) => {
+              (state.days[dKey].tasks || []).forEach((t) => {
+                const matchesFilter = activeFilter === 'All' || t.para === activeFilter;
+                const matchesQuery =
+                  t.title.toLowerCase().includes(query) || t.para.toLowerCase().includes(query);
+                if (matchesFilter && matchesQuery) {
+                  entries.push({ dateKey: dKey, task: t, crossDate: dKey !== activeDate });
+                }
+              });
+            });
+        } else {
+          dayTasks.forEach((t) => {
+            if (activeFilter === 'All' || t.para === activeFilter) {
+              entries.push({ dateKey: activeDate, task: t, crossDate: false });
+            }
+          });
+        }
+
+        const listEl = document.getElementById('taskList');
+        listEl.innerHTML = '';
+
+        if (!entries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = query
+            ? `No tasks matching "${searchQuery}" across stored IST dates.`
+            : 'No tasks in this view. Capture one on the left using !top, #yt, #wp, #mba, or #ops.';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        entries.forEach(({ dateKey, task, crossDate }) => {
+          const ageDays = diffDays(task.originDate || dateKey, dateKey);
+          const isStale = !task.done && ageDays >= 3;
+
+          const item = document.createElement('div');
+          item.className = 'task-item' + (task.done ? ' done' : '') + (isStale ? ' stale' : '');
+
+          const left = document.createElement('div');
+          left.className = 'task-left';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = task.done;
+          cb.onchange = () => toggleTaskDone(dateKey, task.id);
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'task-title';
+          titleEl.textContent = task.title;
+          titleEl.title = 'Click to rename task';
+          titleEl.onclick = () => {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'task-rename-input';
+            input.value = task.title;
+            const commit = () => renameTask(dateKey, task.id, input.value);
+            input.onblur = commit;
+            input.onkeydown = (e) => {
+              if (e.key === 'Enter') input.blur();
+              if (e.key === 'Escape') render();
+            };
+            titleEl.replaceWith(input);
+            input.focus();
+          };
+
+          left.append(cb, titleEl);
+
+          const meta = document.createElement('div');
+          meta.className = 'task-meta';
+
+          if (crossDate) {
+            const dTag = document.createElement('span');
+            dTag.className = 'date-tag';
+            dTag.textContent = dateKey;
+            meta.appendChild(dTag);
+          }
+
+          if (isStale) {
+            const sTag = document.createElement('span');
+            sTag.className = 'stale-tag';
+            sTag.textContent = `${ageDays}d stale`;
+            meta.appendChild(sTag);
+          }
+
+          const paraBadge = document.createElement('span');
+          paraBadge.className = 'para-badge';
+          paraBadge.dataset.para = task.para;
+          paraBadge.textContent = task.para;
+          paraBadge.title = 'Click to cycle PARA bucket';
+          paraBadge.onclick = () => cycleTaskPara(dateKey, task.id);
+
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button';
+          starBtn.className = 'icon-btn' + (task.top ? ' star-active' : '');
+          starBtn.textContent = task.top ? '★' : '☆';
+          starBtn.title = task.top ? 'Remove from Top 3' : 'Pin to Top 3 Focus';
+          starBtn.onclick = () => toggleTaskTop(dateKey, task.id);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn';
+          delBtn.textContent = '✕';
+          delBtn.title = 'Delete task';
+          delBtn.onclick = () => deleteTask(dateKey, task.id);
+
+          meta.append(paraBadge, starBtn, delBtn);
+          item.append(left, meta);
+          listEl.appendChild(item);
+        });
+      }
+
+      // --- Clock Ticker ---
+      function startISTClock() {
+        const update = () => {
+          const ist = getISTNow();
+          const hh = String(ist.getHours()).padStart(2, '0');
+          const mm = String(ist.getMinutes()).padStart(2, '0');
+          const ss = String(ist.getSeconds()).padStart(2, '0');
+          document.getElementById('istClock').textContent = `${formatISTDateKey(ist)} ${hh}:${mm}:${ss} IST`;
+        };
+        update();
+        setInterval(update, 1000);
+      }
+
+      // --- Event Wiring ---
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        loadState();
+        startISTClock();
+        checkAlerts();
+        render();
+
+        // Capture Form
+        document.getElementById('captureForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('taskInput');
+          const select = document.getElementById('paraSelect');
+          addTask(input.value, select.value);
+          input.value = '';
+          input.focus();
+        });
+
+        // Date Navigation
+        const datePicker = document.getElementById('datePicker');
+        datePicker.addEventListener('change', (e) => {
+          if (e.target.value) {
+            activeDate = e.target.value;
+            render();
+            checkAlerts();
+          }
+        });
+        document.getElementById('prevDayBtn').onclick = () => {
+          activeDate = addDays(activeDate, -1);
+          render();
+          checkAlerts();
+        };
+        document.getElementById('nextDayBtn').onclick = () => {
+          activeDate = addDays(activeDate, 1);
+          render();
+          checkAlerts();
+        };
+        document.getElementById('todayBtn').onclick = () => {
+          activeDate = getTodayIST();
+          render();
+          checkAlerts();
+        };
+
+        // Undo / Redo & Keyboard Shortcuts
+        document.getElementById('undoBtn').onclick = undo;
+        document.getElementById('redoBtn').onclick = redo;
+        document.addEventListener('keydown', (e) => {
+          const tag = document.activeElement?.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            e.shiftKey ? redo() : undo();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            redo();
+          }
+        });
+
+        // PARA Filter Pills
+        document.getElementById('paraPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('.pill');
+          if (!btn) return;
+          document.querySelectorAll('#paraPills .pill').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          render();
+        });
+
+        // 250 ms Debounced Search Input
+        const searchEl = document.getElementById('searchInput');
+        const debouncedSearch = debounce((val) => {
+          searchQuery = val;
+          render();
+        }, 250);
+        searchEl.addEventListener('input', (e) => debouncedSearch(e.target.value));
+        searchEl.addEventListener('blur', () => debouncedSearch.flush());
+
+        // 250 ms Debounced Scratchpad Persistence + Flush Guard
+        const scratchpadEl = document.getElementById('scratchpadInput');
+        const debouncedScratchpadSave = debounce((val) => {
+          ensureDay(activeDate);
+          state.days[activeDate].scratchpad = val;
+          saveState();
+        }, 250);
+        scratchpadEl.addEventListener('input', (e) => debouncedScratchpadSave(e.target.value));
+        scratchpadEl.addEventListener('blur', () => debouncedScratchpadSave.flush());
+        window.addEventListener('beforeunload', () => debouncedScratchpadSave.flush());
+
+        // Collapsible Scratchpad
+        const togglePadBtn = document.getElementById('toggleScratchpadBtn');
+        const padBody = document.getElementById('scratchpadBody');
+        togglePadBtn.onclick = () => {
+          const collapsed = padBody.classList.toggle('collapsed');
+          togglePadBtn.textContent = collapsed ? 'Expand' : 'Collapse';
+        };
+
+        // Clear Completed, Prune, Theme, Export, Import
+        document.getElementById('clearCompletedBtn').onclick = clearCompleted;
+        document.getElementById('pruneBtn').onclick = pruneOldDays;
+        document.getElementById('themeBtn').onclick = toggleTheme;
+        document.getElementById('exportBtn').onclick = exportJSON;
+
+        const importInput = document.getElementById('importFileInput');
+        document.getElementById('importBtn').onclick = () => importInput.click();
+        importInput.onchange = (e) => {
+          if (e.target.files[0]) {
+            importJSON(e.target.files[0]);
+            e.target.value = '';
+          }
+        };
+
+        // Digest Modal & Banner
+        const digestDialog = document.getElementById('digestDialog');
+        document.getElementById('digestBtn').onclick = () => {
+          document.getElementById('digestOutput').textContent = generateDigestMarkdown();
+          digestDialog.showModal();
+        };
+        document.getElementById('closeDigestBtn').onclick = () => digestDialog.close();
+        document.getElementById('copyDigestBtn').onclick = async () => {
+          const text = document.getElementById('digestOutput').textContent;
+          await navigator.clipboard.writeText(text);
+          showToast('PARA digest copied to clipboard');
+        };
+        document.getElementById('bannerDismissBtn').onclick = () => {
+          document.getElementById('alertBanner').classList.remove('visible');
+        };
+      });
+    })();
+  </script>
+</body>
+</html>
