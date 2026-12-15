@@ -162,10 +162,33 @@
       font-weight: 600;
     }
 
+    button.sync-linked {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--text);
+    }
+
+    button.sync-needs-auth {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
     button.danger-btn:hover:not(:disabled) {
       border-color: var(--danger);
       color: var(--danger);
     }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+    }
+
+    .sync-linked .sync-dot { background: var(--success); }
+    .sync-needs-auth .sync-dot { background: var(--accent); }
 
     /* Alert Banner (Backup / 11 PM Digest) */
     .banner {
@@ -627,7 +650,10 @@
         <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
         <button id="digestBtn">11 PM Digest</button>
-        <button id="exportBtn">Export JSON</button>
+        <button id="exportBtn" title="Click to sync master JSON on D: drive; Shift+Click to choose a new file">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="exportBtnLabel">Link D: Master JSON</span>
+        </button>
         <button id="importBtn">Import JSON</button>
         <input type="file" id="importFileInput" accept="application/json" hidden />
         <button id="pruneBtn" class="danger-btn" title="Prune days older than 90 days">Prune &gt;90d</button>
@@ -777,6 +803,8 @@
       const STORAGE_KEY = 'daily_triage_ist_v1';
       const BACKUP_KEY = 'daily_triage_last_backup_ist';
       const THEME_KEY = 'daily_triage_theme_v1';
+      const HANDLE_DB_NAME = 'daily_triage_fs_v1';
+      const HANDLE_STORE = 'handles';
       const PARA_CATEGORIES = ['YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
       const PARA_SHORTCUTS = {
         '#yt': 'YouTube',
@@ -805,6 +833,164 @@
           }
         };
         return debounced;
+      }
+
+      // --- Single Master JSON File on D:\ (IndexedDB Handle + File System Access API) ---
+      let masterFileHandle = null;
+      let isWritingDisk = false;
+      let pendingDiskSync = false;
+
+      function openHandleDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(HANDLE_DB_NAME, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore(HANDLE_STORE);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveMasterHandle(handle) {
+        try {
+          const db = await openHandleDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(HANDLE_STORE, 'readwrite');
+            tx.objectStore(HANDLE_STORE).put(handle, 'masterJson');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn('Could not persist file handle:', err);
+        }
+      }
+
+      async function loadMasterHandle() {
+        try {
+          const db = await openHandleDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(HANDLE_STORE, 'readonly');
+            const req = tx.objectStore(HANDLE_STORE).get('masterJson');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      async function updateSyncButtonUI() {
+        const btn = document.getElementById('exportBtn');
+        const label = document.getElementById('exportBtnLabel');
+        if (!btn || !label) return;
+
+        btn.classList.remove('sync-linked', 'sync-needs-auth');
+        if (!masterFileHandle) {
+          label.textContent =
+            typeof window.showSaveFilePicker === 'function' ? 'Link D: Master JSON' : 'Export Master JSON';
+          return;
+        }
+
+        try {
+          const perm = await masterFileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            btn.classList.add('sync-linked');
+            label.textContent = `Auto-Sync: ${masterFileHandle.name}`;
+          } else {
+            btn.classList.add('sync-needs-auth');
+            label.textContent = `Re-auth ${masterFileHandle.name}`;
+          }
+        } catch {
+          label.textContent = 'Link D: Master JSON';
+        }
+      }
+
+      async function writeToMasterFile(handle, silent = true) {
+        if (!handle) return false;
+        if (isWritingDisk) {
+          pendingDiskSync = true;
+          return false;
+        }
+
+        try {
+          let perm = await handle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            if (silent) {
+              await updateSyncButtonUI();
+              return false;
+            }
+            perm = await handle.requestPermission({ mode: 'readwrite' });
+          }
+          if (perm !== 'granted') {
+            await updateSyncButtonUI();
+            return false;
+          }
+
+          isWritingDisk = true;
+          const writable = await handle.createWritable();
+          await writable.write(JSON.stringify(state, null, 2));
+          await writable.close();
+
+          const today = getTodayIST();
+          localStorage.setItem(BACKUP_KEY, today);
+          checkAlerts();
+          await updateSyncButtonUI();
+          if (!silent) showToast(`Synced ${handle.name} on disk`);
+          return true;
+        } catch (err) {
+          console.warn('Disk sync error:', err);
+          return false;
+        } finally {
+          isWritingDisk = false;
+          if (pendingDiskSync) {
+            pendingDiskSync = false;
+            writeToMasterFile(handle, true);
+          }
+        }
+      }
+
+      const debouncedDiskSync = debounce(() => {
+        if (masterFileHandle) {
+          writeToMasterFile(masterFileHandle, true);
+        }
+      }, 500);
+
+      async function linkOrSyncMasterJSON(forceNewLocation = false) {
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            if (!masterFileHandle) {
+              masterFileHandle = await loadMasterHandle();
+            }
+
+            if (!masterFileHandle || forceNewLocation) {
+              masterFileHandle = await window.showSaveFilePicker({
+                id: 'daily-triage-master',
+                suggestedName: 'daily-triage-master.json',
+                types: [{ description: 'Master JSON Backup', accept: { 'application/json': ['.json'] } }]
+              });
+              await saveMasterHandle(masterFileHandle);
+            }
+
+            const ok = await writeToMasterFile(masterFileHandle, false);
+            if (ok) return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('Master file picker fallback:', err);
+          }
+        }
+
+        // Fallback download for non-Chromium browsers
+        const today = getTodayIST();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'daily-triage-master.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        localStorage.setItem(BACKUP_KEY, today);
+        checkAlerts();
+        showToast('Exported daily-triage-master.json');
       }
 
       // --- Utility: IST Date & Time ---
@@ -882,6 +1068,7 @@
 
       function saveState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        debouncedDiskSync();
       }
 
       function pushHistory() {
@@ -1103,25 +1290,7 @@
         showToast(`Pruned ${toRemove.length} day(s) older than 90 days`);
       }
 
-      // --- Export / Import JSON ---
-      function exportJSON() {
-        const today = getTodayIST();
-        const filename = `daily-triage-${today}.json`;
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-
-        localStorage.setItem(BACKUP_KEY, today);
-        checkAlerts();
-        showToast(`Exported ${filename} to Downloads`);
-      }
-
+      // --- Import JSON ---
       function importJSON(file) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1182,16 +1351,16 @@
 
         if (!lastBackup || diffDays(lastBackup, today) >= 7) {
           textEl.textContent = lastBackup
-            ? `Last JSON backup was ${diffDays(lastBackup, today)} days ago (${lastBackup}). Export a fresh local backup.`
-            : 'No JSON backup recorded yet. Export a local backup to protect your IST task history.';
-          actionBtn.textContent = 'Export Backup';
-          actionBtn.onclick = exportJSON;
+            ? `Last JSON sync was ${diffDays(lastBackup, today)} days ago (${lastBackup}). Link or sync your master JSON file.`
+            : 'Link a master JSON file on your D: drive so all task updates auto-sync to disk.';
+          actionBtn.textContent = masterFileHandle ? 'Sync Master JSON' : 'Link D: Master JSON';
+          actionBtn.onclick = () => linkOrSyncMasterJSON(false);
           banner.classList.add('visible');
           return;
         }
 
         if (nowIST.getHours() >= 23 && activeDate === today) {
-          textEl.textContent = 'It is past 11:00 PM IST. Review your PARA handoff digest and export your daily snapshot.';
+          textEl.textContent = 'It is past 11:00 PM IST. Review your PARA handoff digest for today.';
           actionBtn.textContent = 'Open Digest';
           actionBtn.onclick = () => {
             document.getElementById('digestOutput').textContent = generateDigestMarkdown();
@@ -1417,14 +1586,17 @@
       }
 
       // --- Event Wiring ---
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', async () => {
         initTheme();
         loadState();
         startISTClock();
+
+        masterFileHandle = await loadMasterHandle();
+        await updateSyncButtonUI();
         checkAlerts();
         render();
 
-        // Delegated Task List Events (Zero per-row listener churn)
+        // Delegated Task List Events
         const taskListEl = document.getElementById('taskList');
         taskListEl.addEventListener('change', (e) => {
           if (e.target.dataset.action !== 'toggle-done') return;
@@ -1557,7 +1729,10 @@
         }, 250);
         scratchpadEl.addEventListener('input', (e) => debouncedScratchpadSave(e.target.value));
         scratchpadEl.addEventListener('blur', () => debouncedScratchpadSave.flush());
-        window.addEventListener('beforeunload', () => debouncedScratchpadSave.flush());
+        window.addEventListener('beforeunload', () => {
+          debouncedScratchpadSave.flush();
+          debouncedDiskSync.flush();
+        });
 
         // Cross-Tab localStorage Sync
         window.addEventListener('storage', (e) => {
@@ -1578,11 +1753,11 @@
           togglePadBtn.textContent = collapsed ? 'Expand' : 'Collapse';
         };
 
-        // Clear Completed, Prune, Theme, Export, Import
+        // Clear Completed, Prune, Theme, Master JSON Link/Sync, Import
         document.getElementById('clearCompletedBtn').onclick = clearCompleted;
         document.getElementById('pruneBtn').onclick = pruneOldDays;
         document.getElementById('themeBtn').onclick = toggleTheme;
-        document.getElementById('exportBtn').onclick = exportJSON;
+        document.getElementById('exportBtn').onclick = (e) => linkOrSyncMasterJSON(e.shiftKey);
 
         const importInput = document.getElementById('importFileInput');
         document.getElementById('importBtn').onclick = () => importInput.click();
