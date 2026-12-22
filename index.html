@@ -111,7 +111,6 @@
       gap: 16px;
     }
 
-    /* Top Header & Controls */
     header.topbar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -168,25 +167,11 @@
       transition: border-color 0.15s, background 0.15s, opacity 0.15s;
     }
 
-    input[type="search"] {
-      -webkit-appearance: none;
-      appearance: none;
-    }
+    input[type="search"] { -webkit-appearance: none; appearance: none; }
+    input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
 
-    input[type="search"]::-webkit-search-cancel-button {
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    input::placeholder, textarea::placeholder {
-      color: var(--muted);
-      opacity: 0.85;
-    }
-
-    button:focus-visible,
-    select:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible {
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -202,11 +187,7 @@
       flex-shrink: 0;
     }
 
-    button:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-    }
-
+    button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-hover); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.primary {
@@ -215,41 +196,26 @@
       border-color: var(--accent);
       font-weight: 600;
     }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-    button.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    button.sync-linked {
-      border-color: var(--success);
-      background: var(--success-soft);
-      color: var(--text);
-    }
-
-    button.sync-needs-auth {
+    button.toggle-active {
       border-color: var(--accent);
       background: var(--accent-soft);
-      color: var(--text);
+      color: var(--accent);
+      font-weight: 600;
     }
 
-    button.danger-btn:hover:not(:disabled) {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
+    button.sync-linked { border-color: var(--success); background: var(--success-soft); color: var(--text); }
+    button.sync-needs-auth { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    button.danger-btn:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
 
     .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--muted);
-      display: inline-block;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--muted); display: inline-block;
     }
-
     .sync-linked .sync-dot { background: var(--success); }
     .sync-needs-auth .sync-dot { background: var(--accent); }
 
-    /* Alert Banner (Backup / 11 PM Digest) */
     .banner {
       display: none;
       align-items: center;
@@ -263,7 +229,6 @@
     }
     .banner.visible { display: flex; flex-wrap: wrap; }
 
-    /* 4-Card KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -278,27 +243,10 @@
       box-shadow: var(--shadow);
     }
 
-    .kpi-label {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
+    .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-    .kpi-value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .kpi-sub {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Two-Column Split Layout */
     .main-grid {
       display: grid;
       grid-template-columns: 356px 1fr;
@@ -306,13 +254,7 @@
       align-items: start;
     }
 
-    .left-rail {
-      position: sticky;
-      top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .left-rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
 
     .panel {
       background: var(--surface);
@@ -322,397 +264,156 @@
       box-shadow: var(--shadow);
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .panel-title { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 
-    .panel-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Quick Capture */
-    .capture-form {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .capture-form input[type="text"] {
-      width: 100%;
-      padding: 8px 11px;
-      font-size: 0.88rem;
-    }
-
-    .capture-row {
-      display: flex;
-      gap: 8px;
-    }
-
+    .capture-form { display: flex; flex-direction: column; gap: 9px; }
+    .capture-form input[type="text"] { width: 100%; padding: 8px 11px; font-size: 0.88rem; }
+    .capture-row { display: flex; gap: 8px; }
     .capture-row select { flex: 1; }
 
-    .live-tag-preview {
-      display: none;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-    }
-
-    .live-tag-preview.visible {
-      display: flex;
-    }
+    .live-tag-preview { display: none; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.75rem; }
+    .live-tag-preview.visible { display: flex; }
 
     .preview-chip {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      padding: 2px 8px; border-radius: 999px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2);
     }
-
-    .preview-chip.top-chip {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
+    .preview-chip.top-chip { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
     .preview-chip[data-para="YouTube"] { color: var(--yt); background: var(--yt-bg); border-color: var(--yt-border); }
     .preview-chip[data-para="WordPress"] { color: var(--wp); background: var(--wp-bg); border-color: var(--wp-border); }
     .preview-chip[data-para="MBA 2027"] { color: var(--mba); background: var(--mba-bg); border-color: var(--mba-border); }
     .preview-chip[data-para="Personal / Ops"] { color: var(--ops); background: var(--ops-bg); border-color: var(--ops-border); }
 
-    .shortcut-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
+    .shortcut-hint { font-size: 0.74rem; color: var(--muted); line-height: 1.5; }
     .shortcut-hint code {
-      background: var(--surface-2);
-      padding: 1px 5px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      color: var(--accent);
+      background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border); color: var(--accent);
     }
 
-    /* Top 3 Focus List */
-    .top3-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .top3-list { display: flex; flex-direction: column; gap: 8px; }
     .top3-slot {
-      border: 1px dashed var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.83rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      border: 1px dashed var(--border); border-radius: 8px; padding: 9px 11px;
+      font-size: 0.83rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .top3-slot.filled { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 
-    .top3-slot.filled {
-      border-style: solid;
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--text);
-    }
-
-    /* Scratchpad */
     .scratchpad-body { margin-top: 10px; }
     .scratchpad-body.collapsed { display: none; }
-    .scratchpad-body textarea {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      line-height: 1.45;
-    }
+    .scratchpad-body textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.45; }
 
-    /* Right Workspace */
-    .workspace {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
+    .workspace { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
     .filter-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 11px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 11px 14px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; box-shadow: var(--shadow);
     }
 
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.79rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); font-variant-numeric: tabular-nums;
     }
+    .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 
-    .pill.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1 1 260px;
-      max-width: 380px;
-      min-width: 220px;
-    }
-
-    .search-input-wrap {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      color: var(--muted);
-      font-size: 0.8rem;
-      pointer-events: none;
-    }
-
+    .search-box { display: flex; align-items: center; gap: 6px; flex: 1 1 310px; max-width: 460px; min-width: 240px; }
+    .search-input-wrap { position: relative; flex: 1; display: flex; align-items: center; }
+    .search-icon { position: absolute; left: 10px; color: var(--muted); font-size: 0.8rem; pointer-events: none; }
     .search-input-wrap input[type="search"] {
-      width: 100%;
-      padding: 6px 28px 6px 28px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.83rem;
+      width: 100%; padding: 6px 28px 6px 28px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; font-size: 0.83rem;
     }
-
-    .search-input-wrap input[type="search"]:focus {
-      border-color: var(--accent);
-    }
-
+    .search-input-wrap input[type="search"]:focus { border-color: var(--accent); }
     .search-clear-btn {
-      position: absolute;
-      right: 5px;
-      padding: 1px 6px;
-      font-size: 0.78rem;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      display: none;
+      position: absolute; right: 5px; padding: 1px 6px; font-size: 0.78rem;
+      background: transparent; border: none; color: var(--muted); display: none;
     }
-
     .search-clear-btn.visible { display: inline-flex; }
     .search-clear-btn:hover { color: var(--text); background: transparent; }
 
-    /* Task List */
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
     .task-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.15s;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 13px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; transition: border-color 0.15s, opacity 0.15s, transform 0.1s;
     }
-
-    .task-item:hover {
-      border-color: var(--border-strong);
-    }
-
-    .task-item.stale {
-      border-left: 3px solid var(--danger);
-      background: linear-gradient(90deg, var(--danger-soft), var(--surface) 35%);
-    }
-
+    .task-item:hover { border-color: var(--border-strong); }
+    .task-item.dragging { opacity: 0.42; border-style: dashed; border-color: var(--accent); }
+    .task-item.drop-above { box-shadow: 0 -2px 0 0 var(--accent); }
+    .task-item.drop-below { box-shadow: 0 2px 0 0 var(--accent); }
+    .task-item.stale { border-left: 3px solid var(--danger); background: linear-gradient(90deg, var(--danger-soft), var(--surface) 35%); }
     .task-item.done { opacity: 0.62; }
     .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
 
-    .task-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
+    .task-left { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+    .drag-handle {
+      color: var(--muted); cursor: grab; user-select: none; font-size: 0.88rem;
+      letter-spacing: -1px; padding: 2px 3px; border-radius: 4px; opacity: 0.6; flex-shrink: 0;
     }
+    .task-item:hover .drag-handle { opacity: 1; }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle.disabled { opacity: 0.2; cursor: not-allowed; }
 
-    .task-left input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .task-title {
-      font-size: 0.9rem;
-      word-break: break-word;
-      cursor: text;
-      flex: 1;
-    }
-
-    .task-rename-input {
-      flex: 1;
-      padding: 4px 8px;
-      font-size: 0.9rem;
-    }
-
-    .task-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .task-left input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .task-title { font-size: 0.9rem; word-break: break-word; cursor: text; flex: 1; }
+    .task-rename-input { flex: 1; padding: 4px 8px; font-size: 0.9rem; }
+    .task-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .para-badge {
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
+      font-size: 0.74rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      cursor: pointer; user-select: none; white-space: nowrap;
     }
-
     .para-badge[data-para="YouTube"] { color: var(--yt); background: var(--yt-bg); border-color: var(--yt-border); }
     .para-badge[data-para="WordPress"] { color: var(--wp); background: var(--wp-bg); border-color: var(--wp-border); }
     .para-badge[data-para="MBA 2027"] { color: var(--mba); background: var(--mba-bg); border-color: var(--mba-border); }
     .para-badge[data-para="Personal / Ops"] { color: var(--ops); background: var(--ops-bg); border-color: var(--ops-border); }
 
     .stale-tag {
-      font-size: 0.72rem;
-      color: var(--danger);
-      background: var(--danger-soft);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-weight: 600;
-      white-space: nowrap;
+      font-size: 0.72rem; color: var(--danger); background: var(--danger-soft);
+      padding: 2px 6px; border-radius: 5px; font-weight: 600; white-space: nowrap;
     }
-
     .date-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: var(--surface-2);
-      padding: 2px 6px;
-      border-radius: 5px;
-      white-space: nowrap;
+      font-size: 0.72rem; color: var(--muted); background: var(--surface-2);
+      padding: 2px 6px; border-radius: 5px; white-space: nowrap;
     }
 
-    .icon-btn {
-      padding: 4px 7px;
-      font-size: 0.8rem;
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-    }
-
+    .icon-btn { padding: 4px 7px; font-size: 0.8rem; background: transparent; border-color: transparent; color: var(--muted); }
     .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .icon-btn.star-active { color: var(--accent); }
 
     .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      font-size: 0.88rem;
+      text-align: center; padding: 32px 16px; color: var(--muted);
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: var(--radius); font-size: 0.88rem;
     }
 
-    /* Digest Modal */
     dialog {
-      margin: auto;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      max-width: 600px;
-      width: calc(100% - 32px);
+      margin: auto; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; max-width: 600px; width: calc(100% - 32px);
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
     }
-
     dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 
     .digest-pre {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-      max-height: 340px;
-      overflow-y: auto;
-      margin: 12px 0;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem; white-space: pre-wrap; max-height: 340px; overflow-y: auto; margin: 12px 0;
     }
 
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 9999;
-    }
-
+    .toast-container { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; }
     .toast {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--accent);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      box-shadow: var(--shadow);
-      animation: fadeIn 0.16s ease-out;
+      background: var(--surface); color: var(--text); border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.84rem;
+      box-shadow: var(--shadow); animation: fadeIn 0.16s ease-out;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -720,7 +421,6 @@
       .left-rail { position: static; }
       .search-box { max-width: 100%; }
     }
-
     @media (max-width: 520px) {
       .kpi-grid { grid-template-columns: 1fr 1fr; }
       .task-item { flex-direction: column; align-items: flex-start; }
@@ -743,7 +443,9 @@
         <button id="todayBtn">Today</button>
         <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button id="redoBtn" title="Redo (Ctrl+Y)" disabled>Redo</button>
-        <button id="digestBtn">11 PM Digest</button>
+        <button id="digestBtn">7:30 PM Digest</button>
+        <button id="copyKeepBtn" title="Copy today's open tasks formatted for Google Keep">Copy for Keep</button>
+        <button id="pasteKeepBtn" title="Import checklist lines pasted from Google Keep">Paste from Keep</button>
         <button id="exportBtn" title="Click to sync master JSON on D: drive; Shift+Click to choose a new file">
           <span class="sync-dot" aria-hidden="true"></span>
           <span id="exportBtnLabel">Link D: Master JSON</span>
@@ -755,7 +457,7 @@
       </div>
     </header>
 
-    <!-- Backup / 11 PM Alert Banner -->
+    <!-- 7:30 PM IST Alert Banner -->
     <div class="banner" id="alertBanner">
       <span id="alertBannerText"></span>
       <div style="display:flex; gap:8px;">
@@ -765,1229 +467,948 @@
     </div>
 
     <!-- 4-Card KPI Strip -->
-    <section class="kpi-grid">
+    <section class="kpi-grid" aria-label="Daily Metrics">
       <div class="kpi-card">
-        <div class="kpi-label">Active Day Tasks</div>
-        <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub" id="kpiDateLabel">--</div>
+        <div class="kpi-label">Open Tasks</div>
+        <div class="kpi-value" id="kpiOpen">0</div>
+        <div class="kpi-sub" id="kpiStaleSub">0 rolled over</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top 3 Focus</div>
+        <div class="kpi-value" id="kpiTop3">0 / 3</div>
+        <div class="kpi-sub" id="kpiTop3Sub">Star priority items</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Completed</div>
         <div class="kpi-value" id="kpiDone">0</div>
-        <div class="kpi-sub" id="kpiRate">0% done</div>
+        <div class="kpi-sub" id="kpiDoneSub">0% done today</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Top 3 Focus</div>
-        <div class="kpi-value" id="kpiTop">0 / 3</div>
-        <div class="kpi-sub">Capped daily priorities</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Stale Rollover (&ge;3d)</div>
-        <div class="kpi-value" id="kpiStale">0</div>
-        <div class="kpi-sub">Needs triage or prune</div>
+        <div class="kpi-label">Master Backup</div>
+        <div class="kpi-value" style="font-size:1.05rem; margin-top:6px;" id="kpiBackup">Not linked</div>
+        <div class="kpi-sub" id="kpiBackupSub">D: auto-sync ready</div>
       </div>
     </section>
 
-    <!-- Two-Column Split -->
+    <!-- Main Two-Column Workspace -->
     <main class="main-grid">
-      <!-- Sticky Left Rail -->
       <aside class="left-rail">
-        <!-- Quick Capture -->
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title">Quick Capture</h2>
-            <span class="kpi-sub">Press <code>n</code></span>
+            <span class="date-tag">n</span>
           </div>
-          <form class="capture-form" id="captureForm">
-            <input
-              type="text"
-              id="taskInput"
-              placeholder="Add task... (e.g. Edit video !top #yt)"
-              autocomplete="off"
-              required
-            />
-            <div class="live-tag-preview" id="liveTagPreview" aria-live="polite"></div>
+          <form class="capture-form" id="captureForm" autocomplete="off">
+            <input type="text" id="captureInput" placeholder="e.g. !top #yt Trim Saturday teaser..." aria-label="New task" />
+            <div class="live-tag-preview" id="liveTagPreview"></div>
             <div class="capture-row">
-              <select id="paraSelect" aria-label="PARA Category">
+              <select id="capturePara" aria-label="PARA Category">
+                <option value="Personal / Ops">Personal / Ops</option>
                 <option value="YouTube">YouTube</option>
                 <option value="WordPress">WordPress</option>
                 <option value="MBA 2027">MBA 2027</option>
-                <option value="Personal / Ops" selected>Personal / Ops</option>
               </select>
-              <button type="submit" class="primary">Add Task</button>
+              <button type="submit" class="primary">Add</button>
             </div>
-            <div class="shortcut-hint">
-              Tags: <code>!top</code> (Focus) &middot; <code>#yt</code> <code>#wp</code> <code>#mba</code> <code>#ops</code> (also works on rename)
-            </div>
+            <p class="shortcut-hint">
+              Tags: <code>!top</code> <code>#yt</code> <code>#wp</code> <code>#mba</code> <code>#ops</code>
+              &middot; Search: <code>/</code> &middot; Double-click task to rename.
+            </p>
           </form>
         </section>
 
-        <!-- Top 3 Focus -->
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title">Top 3 Focus</h2>
-            <span class="kpi-sub" id="top3Counter">0 / 3</span>
+            <span class="date-tag" id="top3CountBadge">0 / 3</span>
           </div>
-          <div class="top3-list" id="top3Container"></div>
+          <div class="top3-list" id="top3List"></div>
         </section>
 
-        <!-- Collapsible Daily Scratchpad -->
         <section class="panel">
           <div class="panel-header" style="margin-bottom:0;">
-            <h2 class="panel-title">Daily Scratchpad</h2>
-            <button type="button" id="toggleScratchpadBtn">Collapse</button>
+            <h2 class="panel-title">IST Scratchpad</h2>
+            <button id="toggleScratchpadBtn" class="icon-btn" title="Collapse or expand">Hide</button>
           </div>
           <div class="scratchpad-body" id="scratchpadBody">
-            <textarea
-              id="scratchpadInput"
-              placeholder="Quick IST notes, links, or triage thoughts (auto-saved with 250 ms debounce)..."
-            ></textarea>
+            <textarea id="scratchpadInput" placeholder="Quick notes, links, or 7:30 PM handoff thoughts..."></textarea>
           </div>
         </section>
       </aside>
 
-      <!-- Right Workspace -->
       <section class="workspace">
         <div class="filter-bar">
-          <div class="pills" id="paraPills">
-            <button type="button" class="pill active" data-filter="All">All (0)</button>
-            <button type="button" class="pill" data-filter="YouTube">YouTube (0)</button>
-            <button type="button" class="pill" data-filter="WordPress">WordPress (0)</button>
-            <button type="button" class="pill" data-filter="MBA 2027">MBA 2027 (0)</button>
-            <button type="button" class="pill" data-filter="Personal / Ops">Personal / Ops (0)</button>
-          </div>
+          <div class="pills" id="paraPills"></div>
           <div class="search-box">
             <div class="search-input-wrap">
               <span class="search-icon" aria-hidden="true">&#128269;</span>
-              <input
-                type="search"
-                id="searchInput"
-                placeholder="Search tasks or #yt/#wp/#mba... (/)"
-                aria-label="Search tasks"
-                autocomplete="off"
-              />
-              <button type="button" id="clearSearchBtn" class="search-clear-btn" title="Clear search">&times;</button>
+              <input type="search" id="searchInput" placeholder="Search tasks or #tag..." aria-label="Search tasks" />
+              <button id="searchClearBtn" class="search-clear-btn" title="Clear search" aria-label="Clear search">&times;</button>
             </div>
-            <button type="button" id="clearCompletedBtn" class="danger-btn">Clear Done</button>
+            <button id="sortToggleBtn" title="Keep Top 3 starred tasks pinned at top">Top-First</button>
+            <button id="clearDoneBtn" class="danger-btn" title="Delete completed tasks on this day">Clear Done</button>
           </div>
         </div>
 
-        <div class="task-list" id="taskList"></div>
+        <div class="task-list" id="taskList" role="list"></div>
       </section>
     </main>
   </div>
 
-  <!-- 11:00 PM IST PARA Digest Modal -->
+  <!-- 7:30 PM Digest Modal -->
   <dialog id="digestDialog">
-    <div class="panel-header">
-      <h2 class="panel-title">11:00 PM IST — PARA Handoff Digest</h2>
-      <button type="button" id="closeDigestBtn">Close</button>
+    <div class="panel-header" style="margin-bottom:4px;">
+      <h3 style="font-size:1rem;">7:30 PM IST Handoff Digest</h3>
+      <button id="digestCloseBtn" class="icon-btn">&times;</button>
     </div>
-    <pre class="digest-pre" id="digestOutput"></pre>
+    <pre class="digest-pre" id="digestContent"></pre>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button type="button" class="primary" id="copyDigestBtn">Copy Markdown</button>
+      <button id="digestCopyBtn" class="primary">Copy Digest</button>
+    </div>
+  </dialog>
+
+  <!-- Paste from Google Keep Modal -->
+  <dialog id="keepImportDialog">
+    <div class="panel-header" style="margin-bottom:6px;">
+      <h3 style="font-size:1rem;">Paste from Google Keep</h3>
+      <button id="keepImportCloseBtn" class="icon-btn">&times;</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+      Paste a checklist or note copied from Google Keep. Prefixes like
+      <code>- [ ]</code>, <code>*</code>, <code>&bull;</code>, <code>&#9744;</code> and tags
+      (<code>!top</code>, <code>#yt</code>, <code>#wp</code>, <code>#mba</code>, <code>#ops</code>)
+      are parsed automatically; duplicates are skipped.
+    </p>
+    <textarea
+      id="keepImportText"
+      placeholder="- [ ] !top #yt Trim Saturday teaser&#10;- [ ] #wp Check EN/NL footer links&#10;&bull; Call XISS admissions office #mba"
+      style="width:100%; min-height:160px; resize:vertical; margin-bottom:10px;"
+    ></textarea>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <a href="https://keep.google.com/" target="_blank" rel="noopener" style="font-size:0.82rem; color:var(--accent); text-decoration:none;">Open Google Keep &nearr;</a>
+      <div style="display:flex; gap:8px;">
+        <button id="keepImportCancelBtn">Cancel</button>
+        <button class="primary" id="keepImportConfirmBtn">Import Tasks</button>
+      </div>
     </div>
   </dialog>
 
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
-    (function () {
-      'use strict';
-
+    (() => {
       const STORAGE_KEY = 'daily_triage_ist_v1';
       const BACKUP_KEY = 'daily_triage_last_backup_ist';
       const THEME_KEY = 'daily_triage_theme_v1';
-      const HANDLE_DB_NAME = 'daily_triage_fs_v1';
-      const HANDLE_STORE = 'handles';
-      const PARA_CATEGORIES = ['YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
-      const PARA_SHORTCUTS = {
-        '#yt': 'YouTube',
-        '#youtube': 'YouTube',
-        '#wp': 'WordPress',
-        '#wordpress': 'WordPress',
-        '#mba': 'MBA 2027',
-        '#mba2027': 'MBA 2027',
-        '#ops': 'Personal / Ops',
-        '#personal': 'Personal / Ops'
+      const SORT_KEY = 'daily_triage_sort_v1';
+      const FS_DB_NAME = 'daily_triage_fs_v1';
+      const FS_STORE = 'handles';
+      const FS_KEY = 'master_json';
+
+      const PARAS = ['All', 'YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
+      const TASK_PARAS = ['YouTube', 'WordPress', 'MBA 2027', 'Personal / Ops'];
+      const PARA_ALIASES = {
+        yt: 'YouTube', youtube: 'YouTube',
+        wp: 'WordPress', wordpress: 'WordPress',
+        mba: 'MBA 2027', mba2027: 'MBA 2027',
+        ops: 'Personal / Ops', personal: 'Personal / Ops'
+      };
+      const PARA_SHORT_TAG = {
+        'YouTube': '#yt', 'WordPress': '#wp', 'MBA 2027': '#mba', 'Personal / Ops': '#ops'
       };
 
-      const TOP_TOKEN_RE = /(?:^|\s)!top(?=[.,;:!?)]*(?:\s|$))/gi;
-      const PARA_TOKEN_RE = /(?:^|\s)(#(?:yt|youtube|wp|wordpress|mba2027|mba|ops|personal))(?=[.,;:!?)]*(?:\s|$))/gi;
-      const PUNCT_STRIP_RE = /(?:^|\s)(?:!top|#(yt|youtube|wp|wordpress|mba2027|mba|ops|personal))[.,;:!?)]*(?=\s|$)/gi;
+      let state = { days: {}, meta: { version: 1, lastRolloverDate: null } };
+      let currentDate = getISTDateString();
+      let activeParaFilter = 'All';
+      let searchQuery = '';
+      let topFirstSort = localStorage.getItem(SORT_KEY) === 'top_first';
+      let editingTaskId = null;
+      let draggingTaskId = null;
 
-      // --- Utility: Debounce with immediate flush ---
-      function debounce(fn, wait = 250) {
-        let timer = null;
-        let lastArgs = null;
-        function debounced(...args) {
-          lastArgs = args;
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            timer = null;
-            fn.apply(this, lastArgs);
-          }, wait);
-        }
-        debounced.flush = function () {
-          if (timer) {
-            clearTimeout(timer);
-            timer = null;
-            fn.apply(this, lastArgs);
-          }
-        };
-        return debounced;
+      const historyUndo = [];
+      const historyRedo = [];
+      const MAX_HISTORY = 40;
+
+      let scratchDebounce = null;
+      let searchDebounce = null;
+      let syncDebounce = null;
+      let masterFileHandle = null;
+      let masterFileNeedsAuth = false;
+
+      const el = {
+        istClock: document.getElementById('istClock'),
+        prevDayBtn: document.getElementById('prevDayBtn'),
+        datePicker: document.getElementById('datePicker'),
+        nextDayBtn: document.getElementById('nextDayBtn'),
+        todayBtn: document.getElementById('todayBtn'),
+        undoBtn: document.getElementById('undoBtn'),
+        redoBtn: document.getElementById('redoBtn'),
+        digestBtn: document.getElementById('digestBtn'),
+        copyKeepBtn: document.getElementById('copyKeepBtn'),
+        pasteKeepBtn: document.getElementById('pasteKeepBtn'),
+        exportBtn: document.getElementById('exportBtn'),
+        exportBtnLabel: document.getElementById('exportBtnLabel'),
+        importBtn: document.getElementById('importBtn'),
+        importFileInput: document.getElementById('importFileInput'),
+        pruneBtn: document.getElementById('pruneBtn'),
+        themeBtn: document.getElementById('themeBtn'),
+        alertBanner: document.getElementById('alertBanner'),
+        alertBannerText: document.getElementById('alertBannerText'),
+        bannerActionBtn: document.getElementById('bannerActionBtn'),
+        bannerDismissBtn: document.getElementById('bannerDismissBtn'),
+        kpiOpen: document.getElementById('kpiOpen'),
+        kpiStaleSub: document.getElementById('kpiStaleSub'),
+        kpiTop3: document.getElementById('kpiTop3'),
+        kpiTop3Sub: document.getElementById('kpiTop3Sub'),
+        kpiDone: document.getElementById('kpiDone'),
+        kpiDoneSub: document.getElementById('kpiDoneSub'),
+        kpiBackup: document.getElementById('kpiBackup'),
+        kpiBackupSub: document.getElementById('kpiBackupSub'),
+        captureForm: document.getElementById('captureForm'),
+        captureInput: document.getElementById('captureInput'),
+        capturePara: document.getElementById('capturePara'),
+        liveTagPreview: document.getElementById('liveTagPreview'),
+        top3CountBadge: document.getElementById('top3CountBadge'),
+        top3List: document.getElementById('top3List'),
+        toggleScratchpadBtn: document.getElementById('toggleScratchpadBtn'),
+        scratchpadBody: document.getElementById('scratchpadBody'),
+        scratchpadInput: document.getElementById('scratchpadInput'),
+        paraPills: document.getElementById('paraPills'),
+        searchInput: document.getElementById('searchInput'),
+        searchClearBtn: document.getElementById('searchClearBtn'),
+        sortToggleBtn: document.getElementById('sortToggleBtn'),
+        clearDoneBtn: document.getElementById('clearDoneBtn'),
+        taskList: document.getElementById('taskList'),
+        digestDialog: document.getElementById('digestDialog'),
+        digestCloseBtn: document.getElementById('digestCloseBtn'),
+        digestContent: document.getElementById('digestContent'),
+        digestCopyBtn: document.getElementById('digestCopyBtn'),
+        keepImportDialog: document.getElementById('keepImportDialog'),
+        keepImportCloseBtn: document.getElementById('keepImportCloseBtn'),
+        keepImportCancelBtn: document.getElementById('keepImportCancelBtn'),
+        keepImportConfirmBtn: document.getElementById('keepImportConfirmBtn'),
+        keepImportText: document.getElementById('keepImportText'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      function getISTNow() {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        return new Date(utcMs + 5.5 * 3600000);
       }
 
-      // --- Single Master JSON File on D:\ (IndexedDB Handle + File System Access API) ---
-      let masterFileHandle = null;
-      let isWritingDisk = false;
-      let pendingDiskSync = false;
+      function getISTDateString(d = getISTNow()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
 
-      function openHandleDB() {
+      function shiftDateString(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
+      }
+
+      function daysBetween(fromStr, toStr) {
+        if (!fromStr || !toStr) return 0;
+        return Math.max(0, Math.round((Date.parse(toStr + 'T00:00:00Z') - Date.parse(fromStr + 'T00:00:00Z')) / 86400000));
+      }
+
+      function genId() {
+        return crypto.randomUUID ? crypto.randomUUID() : `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        el.toastContainer.appendChild(t);
+        setTimeout(() => t.remove(), 2600);
+      }
+
+      function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem(THEME_KEY, t);
+        el.themeBtn.textContent = t === 'dark' ? 'Light' : 'Dark';
+      }
+
+      function openFsDb() {
         return new Promise((resolve, reject) => {
-          const req = indexedDB.open(HANDLE_DB_NAME, 1);
-          req.onupgradeneeded = () => req.result.createObjectStore(HANDLE_STORE);
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(FS_DB_NAME, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore(FS_STORE);
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
       }
 
-      async function saveMasterHandle(handle) {
+      async function saveHandleToDb(handle) {
         try {
-          const db = await openHandleDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(HANDLE_STORE, 'readwrite');
-            tx.objectStore(HANDLE_STORE).put(handle, 'masterJson');
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-        } catch (err) {
-          console.warn('Could not persist file handle:', err);
-        }
+          const db = await openFsDb();
+          db.transaction(FS_STORE, 'readwrite').objectStore(FS_STORE).put(handle, FS_KEY);
+          db.close();
+        } catch {}
       }
 
-      async function loadMasterHandle() {
+      async function loadHandleFromDb() {
         try {
-          const db = await openHandleDB();
+          const db = await openFsDb();
           return await new Promise((resolve) => {
-            const tx = db.transaction(HANDLE_STORE, 'readonly');
-            const req = tx.objectStore(HANDLE_STORE).get('masterJson');
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
+            const req = db.transaction(FS_STORE, 'readonly').objectStore(FS_STORE).get(FS_KEY);
+            req.onsuccess = () => { db.close(); resolve(req.result || null); };
+            req.onerror = () => { db.close(); resolve(null); };
           });
-        } catch {
-          return null;
+        } catch { return null; }
+      }
+
+      function updateSyncButtonUI() {
+        el.exportBtn.classList.remove('sync-linked', 'sync-needs-auth');
+        if (masterFileHandle && !masterFileNeedsAuth) {
+          el.exportBtn.classList.add('sync-linked');
+          el.exportBtnLabel.textContent = 'Synced: D: JSON';
+          el.kpiBackupSub.textContent = masterFileHandle.name || 'daily-triage-master.json';
+        } else if (masterFileHandle && masterFileNeedsAuth) {
+          el.exportBtn.classList.add('sync-needs-auth');
+          el.exportBtnLabel.textContent = 'Reconnect D: JSON';
+          el.kpiBackupSub.textContent = 'Click to re-authorize write';
+        } else {
+          el.exportBtnLabel.textContent = 'Link D: Master JSON';
+          el.kpiBackupSub.textContent = 'Click to link or export';
         }
       }
 
-      async function updateSyncButtonUI() {
-        const btn = document.getElementById('exportBtn');
-        const label = document.getElementById('exportBtnLabel');
-        if (!btn || !label) return;
-
-        btn.classList.remove('sync-linked', 'sync-needs-auth');
-        if (!masterFileHandle) {
-          label.textContent =
-            typeof window.showSaveFilePicker === 'function' ? 'Link D: Master JSON' : 'Export Master JSON';
-          return;
-        }
-
-        try {
-          const perm = await masterFileHandle.queryPermission({ mode: 'readwrite' });
-          if (perm === 'granted') {
-            btn.classList.add('sync-linked');
-            label.textContent = `Auto-Sync: ${masterFileHandle.name}`;
-          } else {
-            btn.classList.add('sync-needs-auth');
-            label.textContent = `Re-auth ${masterFileHandle.name}`;
-          }
-        } catch {
-          label.textContent = 'Link D: Master JSON';
-        }
+      async function writeMasterJsonToHandle(handle) {
+        const writable = await handle.createWritable();
+        await writable.write(JSON.stringify(state, null, 2));
+        await writable.close();
+        const stamp = getISTDateString() + ' ' + getISTNow().toTimeString().slice(0, 5) + ' IST';
+        localStorage.setItem(BACKUP_KEY, stamp);
+        el.kpiBackup.textContent = getISTNow().toTimeString().slice(0, 5) + ' IST';
+        masterFileNeedsAuth = false;
+        updateSyncButtonUI();
       }
 
-      async function writeToMasterFile(handle, silent = true) {
-        if (!handle) return false;
-        if (isWritingDisk) {
-          pendingDiskSync = true;
-          return false;
-        }
-
-        try {
-          let perm = await handle.queryPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            if (silent) {
-              await updateSyncButtonUI();
-              return false;
-            }
-            perm = await handle.requestPermission({ mode: 'readwrite' });
-          }
-          if (perm !== 'granted') {
-            await updateSyncButtonUI();
-            return false;
-          }
-
-          isWritingDisk = true;
-          const writable = await handle.createWritable();
-          await writable.write(JSON.stringify(state, null, 2));
-          await writable.close();
-
-          const today = getTodayIST();
-          localStorage.setItem(BACKUP_KEY, today);
-          checkAlerts();
-          await updateSyncButtonUI();
-          if (!silent) showToast(`Synced ${handle.name} on disk`);
-          return true;
-        } catch (err) {
-          console.warn('Disk sync error:', err);
-          return false;
-        } finally {
-          isWritingDisk = false;
-          if (pendingDiskSync) {
-            pendingDiskSync = false;
-            writeToMasterFile(handle, true);
-          }
-        }
+      function scheduleMasterSync() {
+        if (!masterFileHandle || masterFileNeedsAuth) return;
+        clearTimeout(syncDebounce);
+        syncDebounce = setTimeout(async () => {
+          try { await writeMasterJsonToHandle(masterFileHandle); }
+          catch { masterFileNeedsAuth = true; updateSyncButtonUI(); }
+        }, 500);
       }
 
-      const debouncedDiskSync = debounce(() => {
-        if (masterFileHandle) {
-          writeToMasterFile(masterFileHandle, true);
-        }
-      }, 500);
-
-      async function linkOrSyncMasterJSON(forceNewLocation = false) {
+      async function pickAndLinkMasterJson() {
         if (typeof window.showSaveFilePicker === 'function') {
           try {
-            if (!masterFileHandle) {
-              masterFileHandle = await loadMasterHandle();
-            }
-
-            if (!masterFileHandle || forceNewLocation) {
-              masterFileHandle = await window.showSaveFilePicker({
-                id: 'daily-triage-master',
-                suggestedName: 'daily-triage-master.json',
-                types: [{ description: 'Master JSON Backup', accept: { 'application/json': ['.json'] } }]
-              });
-              await saveMasterHandle(masterFileHandle);
-            }
-
-            const ok = await writeToMasterFile(masterFileHandle, false);
-            if (ok) return;
+            const handle = await window.showSaveFilePicker({
+              suggestedName: 'daily-triage-master.json',
+              types: [{ description: 'JSON Master File', accept: { 'application/json': ['.json'] } }]
+            });
+            masterFileHandle = handle;
+            masterFileNeedsAuth = false;
+            await saveHandleToDb(handle);
+            await writeMasterJsonToHandle(handle);
+            showToast(`Linked & synced ${handle.name}`);
+            return;
           } catch (err) {
             if (err && err.name === 'AbortError') return;
-            console.warn('Master file picker fallback:', err);
           }
         }
-
-        // Fallback download for non-Chromium browsers
-        const today = getTodayIST();
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = 'daily-triage-master.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = 'daily-triage-master.json'; a.click();
         URL.revokeObjectURL(url);
-        localStorage.setItem(BACKUP_KEY, today);
-        checkAlerts();
+        const stamp = getISTDateString() + ' ' + getISTNow().toTimeString().slice(0, 5) + ' IST';
+        localStorage.setItem(BACKUP_KEY, stamp);
+        el.kpiBackup.textContent = 'Downloaded';
         showToast('Exported daily-triage-master.json');
       }
 
-      // --- Utility: IST Date & Time ---
-      function getISTNow() {
-        const now = new Date();
-        const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-        return new Date(utc + 5.5 * 3600000);
+      async function initMasterFileHandle() {
+        const stored = await loadHandleFromDb();
+        if (!stored) { updateSyncButtonUI(); return; }
+        masterFileHandle = stored;
+        try {
+          const perm = await stored.queryPermission({ mode: 'readwrite' });
+          masterFileNeedsAuth = perm !== 'granted';
+        } catch { masterFileNeedsAuth = true; }
+        updateSyncButtonUI();
       }
 
-      function formatISTDateKey(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+      function ensureDay(dateStr) {
+        if (!state.days) state.days = {};
+        if (!state.days[dateStr]) state.days[dateStr] = { tasks: [], scratchpad: '' };
+        if (!Array.isArray(state.days[dateStr].tasks)) state.days[dateStr].tasks = [];
+        if (typeof state.days[dateStr].scratchpad !== 'string') state.days[dateStr].scratchpad = '';
+        return state.days[dateStr];
       }
 
-      function getTodayIST() {
-        return formatISTDateKey(getISTNow());
-      }
-
-      function addDays(dateStr, delta) {
-        const [y, m, d] = dateStr.split('-').map(Number);
-        const dt = new Date(Date.UTC(y, m - 1, d + delta));
-        return dt.toISOString().slice(0, 10);
-      }
-
-      function diffDays(olderDateStr, newerDateStr) {
-        if (!olderDateStr || !newerDateStr) return 0;
-        const t1 = Date.parse(olderDateStr + 'T00:00:00Z');
-        const t2 = Date.parse(newerDateStr + 'T00:00:00Z');
-        return Math.floor((t2 - t1) / 86400000);
-      }
-
-      // --- State & Storage ---
-      let state = { days: {} };
-      let activeDate = getTodayIST();
-      let activeFilter = 'All';
-      let searchQuery = '';
-      let undoStack = [];
-      let redoStack = [];
-      let userManuallyChangedPara = false;
-      const MAX_HISTORY = 30;
-
-      function parseStoredDays() {
+      function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              return parsed.days || parsed;
+              state = {
+                days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+                meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : { version: 1, lastRolloverDate: null }
+              };
             }
           }
-        } catch (err) {
-          console.error('Failed to parse localStorage:', err);
-        }
-        return {};
-      }
-
-      function loadState() {
-        state.days = parseStoredDays();
-        ensureDay(activeDate);
-        rolloverUnfinishedTasks();
-      }
-
-      function ensureDay(dateKey) {
-        if (!state.days[dateKey]) {
-          state.days[dateKey] = { tasks: [], scratchpad: '' };
-        }
-        if (!Array.isArray(state.days[dateKey].tasks)) {
-          state.days[dateKey].tasks = [];
-        }
-        if (typeof state.days[dateKey].scratchpad !== 'string') {
-          state.days[dateKey].scratchpad = '';
-        }
+        } catch { state = { days: {}, meta: { version: 1, lastRolloverDate: null } }; }
+        ensureDay(currentDate);
       }
 
       function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        debouncedDiskSync();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { showToast('Storage quota warning — export JSON backup'); }
+        scheduleMasterSync();
       }
 
       function pushHistory() {
-        undoStack.push(JSON.stringify(state));
-        if (undoStack.length > MAX_HISTORY) undoStack.shift();
-        redoStack = [];
+        historyUndo.push(JSON.stringify(state));
+        if (historyUndo.length > MAX_HISTORY) historyUndo.shift();
+        historyRedo.length = 0;
         updateHistoryButtons();
-      }
-
-      function undo() {
-        if (!undoStack.length) return;
-        redoStack.push(JSON.stringify(state));
-        state = JSON.parse(undoStack.pop());
-        ensureDay(activeDate);
-        saveState();
-        updateHistoryButtons();
-        render();
-        showToast('Undid last change');
-      }
-
-      function redo() {
-        if (!redoStack.length) return;
-        undoStack.push(JSON.stringify(state));
-        state = JSON.parse(redoStack.pop());
-        ensureDay(activeDate);
-        saveState();
-        updateHistoryButtons();
-        render();
-        showToast('Redid change');
       }
 
       function updateHistoryButtons() {
-        document.getElementById('undoBtn').disabled = undoStack.length === 0;
-        document.getElementById('redoBtn').disabled = redoStack.length === 0;
+        el.undoBtn.disabled = historyUndo.length === 0;
+        el.redoBtn.disabled = historyRedo.length === 0;
       }
 
-      // --- Multi-Day Gap Rollover to Today IST ---
-      function rolloverUnfinishedTasks() {
-        const today = getTodayIST();
+      function performUndo() {
+        if (!historyUndo.length) return;
+        historyRedo.push(JSON.stringify(state));
+        state = JSON.parse(historyUndo.pop());
+        saveState(); updateHistoryButtons(); render(); showToast('Undid last change');
+      }
+
+      function performRedo() {
+        if (!historyRedo.length) return;
+        historyUndo.push(JSON.stringify(state));
+        state = JSON.parse(historyRedo.pop());
+        saveState(); updateHistoryButtons(); render(); showToast('Redid change');
+      }
+
+      function runRolloverIfNeeded() {
+        const today = getISTDateString();
+        if (state.meta.lastRolloverDate === today) return;
         ensureDay(today);
-
-        const knownIds = new Set();
-        Object.keys(state.days).forEach((d) => {
-          (state.days[d].tasks || []).forEach((t) => {
-            if (d === today || t.done) knownIds.add(t.id);
-          });
-        });
-
-        const pastDates = Object.keys(state.days)
-          .filter((d) => d < today)
-          .sort();
-
-        let rolledCount = 0;
-        pastDates.forEach((dKey) => {
-          (state.days[dKey].tasks || []).forEach((task) => {
-            if (!task.done && !knownIds.has(task.id)) {
-              knownIds.add(task.id);
-              state.days[today].tasks.push({
-                ...task,
-                top: false,
-                originDate: task.originDate || dKey
-              });
-              rolledCount++;
-            }
-          });
-        });
-
-        if (rolledCount > 0) {
-          saveState();
-          showToast(`Carried forward ${rolledCount} unfinished task(s) to ${today}`);
-        }
-      }
-
-      // --- Quick-Entry & Rename Prefix Parser (!top, #yt, #wp, #mba, #ops + aliases + trailing punctuation) ---
-      function parseQuickEntry(rawText, defaultPara) {
-        TOP_TOKEN_RE.lastIndex = 0;
-        PARA_TOKEN_RE.lastIndex = 0;
-        PUNCT_STRIP_RE.lastIndex = 0;
-
-        const isTop = TOP_TOKEN_RE.test(rawText);
-        let detectedPara = null;
-        let match;
-        PARA_TOKEN_RE.lastIndex = 0;
-        while ((match = PARA_TOKEN_RE.exec(rawText)) !== null) {
-          const normalized = match[1].toLowerCase();
-          if (PARA_SHORTCUTS[normalized]) {
-            detectedPara = PARA_SHORTCUTS[normalized];
-          }
-        }
-
-        const cleaned = rawText
-          .replace(PUNCT_STRIP_RE, ' ')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
-
-        return {
-          title: cleaned,
-          isTop,
-          para: detectedPara || defaultPara,
-          hasExplicitPara: detectedPara !== null
-        };
-      }
-
-      function updateLiveCapturePreview() {
-        const inputEl = document.getElementById('taskInput');
-        const selectEl = document.getElementById('paraSelect');
-        const previewEl = document.getElementById('liveTagPreview');
-        if (!inputEl || !selectEl || !previewEl) return;
-
-        const raw = inputEl.value;
-        const parsed = parseQuickEntry(raw, selectEl.value);
-
-        // Sync dropdown live when a #tag is typed
-        if (parsed.hasExplicitPara && selectEl.value !== parsed.para) {
-          selectEl.value = parsed.para;
-          userManuallyChangedPara = false;
-        }
-
-        if (!parsed.isTop && !parsed.hasExplicitPara) {
-          previewEl.classList.remove('visible');
-          previewEl.replaceChildren();
-          return;
-        }
-
-        const frag = document.createDocumentFragment();
-        if (parsed.isTop) {
-          const topChip = document.createElement('span');
-          topChip.className = 'preview-chip top-chip';
-          topChip.textContent = '★ Top 3 Focus';
-          frag.appendChild(topChip);
-        }
-        if (parsed.hasExplicitPara) {
-          const paraChip = document.createElement('span');
-          paraChip.className = 'preview-chip';
-          paraChip.dataset.para = parsed.para;
-          paraChip.textContent = `Bucket: ${parsed.para}`;
-          frag.appendChild(paraChip);
-        }
-        previewEl.replaceChildren(frag);
-        previewEl.classList.add('visible');
-      }
-
-      // --- CRUD Operations ---
-      function addTask(rawTitle, selectedPara) {
-        const parsed = parseQuickEntry(rawTitle, selectedPara);
-        if (!parsed.title) return;
-
-        ensureDay(activeDate);
-        const dayTasks = state.days[activeDate].tasks;
-        const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
-
-        let assignTop = false;
-        if (parsed.isTop) {
-          if (activeTopCount >= 3) {
-            showToast('Top 3 Focus is full (3/3) — added to main list');
-          } else {
-            assignTop = true;
-          }
-        }
-
-        pushHistory();
-        dayTasks.unshift({
-          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title: parsed.title,
-          para: parsed.para,
-          done: false,
-          top: assignTop,
-          originDate: activeDate,
-          createdAt: getISTNow().toISOString()
-        });
-
-        saveState();
-        render();
-      }
-
-      function toggleTaskDone(dateKey, id) {
-        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
-        if (!task) return;
-        pushHistory();
-        task.done = !task.done;
-        if (task.done) task.top = false;
-        saveState();
-        render();
-      }
-
-      function toggleTaskTop(dateKey, id) {
-        const dayTasks = state.days[dateKey]?.tasks || [];
-        const task = dayTasks.find((t) => t.id === id);
-        if (!task) return;
-
-        if (!task.top) {
-          if (task.done) {
-            showToast('Reopen task before pinning to Top 3');
-            return;
-          }
-          const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
-          if (activeTopCount >= 3) {
-            showToast('Top 3 Focus cap reached (3/3)');
-            return;
-          }
-        }
-
-        pushHistory();
-        task.top = !task.top;
-        saveState();
-        render();
-      }
-
-      function cycleTaskPara(dateKey, id) {
-        const task = (state.days[dateKey]?.tasks || []).find((t) => t.id === id);
-        if (!task) return;
-        pushHistory();
-        const idx = PARA_CATEGORIES.indexOf(task.para);
-        task.para = PARA_CATEGORIES[(idx + 1) % PARA_CATEGORIES.length];
-        saveState();
-        render();
-      }
-
-      function renameTask(dateKey, id, newRawTitle) {
-        const dayTasks = state.days[dateKey]?.tasks || [];
-        const task = dayTasks.find((t) => t.id === id);
-        if (!task) return;
-
-        const parsed = parseQuickEntry(newRawTitle, task.para);
-        if (!parsed.title) return;
-
-        let nextTop = task.top;
-        if (parsed.isTop && !task.top) {
-          if (task.done) {
-            showToast('Reopen task before pinning to Top 3');
-          } else {
-            const activeTopCount = dayTasks.filter((t) => t.top && !t.done).length;
-            if (activeTopCount >= 3) {
-              showToast('Top 3 Focus is full (3/3)');
-            } else {
-              nextTop = true;
+        const pastDates = Object.keys(state.days).filter(d => d < today).sort();
+        if (pastDates.length > 0) {
+          const prevDate = pastDates[pastDates.length - 1];
+          const prevTasks = state.days[prevDate]?.tasks || [];
+          const todayTasks = state.days[today].tasks;
+          const existingIds = new Set(todayTasks.map(t => t.id));
+          const existingTitles = new Set(todayTasks.map(t => (t.title || '').toLowerCase().trim()));
+          let rolled = 0;
+          for (const t of prevTasks) {
+            if (!t.done && !existingIds.has(t.id) && !existingTitles.has((t.title || '').toLowerCase().trim())) {
+              todayTasks.push({ ...t, originDate: t.originDate || prevDate });
+              rolled++;
             }
           }
+          if (rolled > 0) showToast(`Rolled over ${rolled} open task(s) from ${prevDate}`);
         }
-
-        if (task.title === parsed.title && task.para === parsed.para && task.top === nextTop) {
-          render();
-          return;
-        }
-
-        pushHistory();
-        task.title = parsed.title;
-        task.para = parsed.para;
-        task.top = nextTop;
+        state.meta.lastRolloverDate = today;
         saveState();
-        render();
       }
 
-      function deleteTask(dateKey, id) {
-        const dayTasks = state.days[dateKey]?.tasks;
-        if (!dayTasks) return;
-        pushHistory();
-        state.days[dateKey].tasks = dayTasks.filter((t) => t.id !== id);
-        saveState();
-        render();
-      }
-
-      function clearCompleted() {
-        ensureDay(activeDate);
-        const before = state.days[activeDate].tasks.length;
-        const remaining = state.days[activeDate].tasks.filter((t) => !t.done);
-        if (remaining.length === before) {
-          showToast('No completed tasks to clear');
-          return;
-        }
-        pushHistory();
-        state.days[activeDate].tasks = remaining;
-        saveState();
-        render();
-        showToast(`Cleared ${before - remaining.length} completed task(s)`);
-      }
-
-      function pruneOldDays() {
-        const cutoff = addDays(getTodayIST(), -90);
-        const keys = Object.keys(state.days);
-        const toRemove = keys.filter((k) => k < cutoff);
-        if (!toRemove.length) {
-          showToast('No entries older than 90 days');
-          return;
-        }
-        pushHistory();
-        toRemove.forEach((k) => delete state.days[k]);
-        saveState();
-        render();
-        showToast(`Pruned ${toRemove.length} day(s) older than 90 days`);
-      }
-
-      // --- Import JSON ---
-      function importJSON(file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const parsed = JSON.parse(e.target.result);
-            const daysObj = parsed.days || parsed;
-            if (!daysObj || typeof daysObj !== 'object') throw new Error('Invalid structure');
-            pushHistory();
-            state.days = daysObj;
-            ensureDay(activeDate);
-            saveState();
-            render();
-            showToast('JSON backup restored successfully');
-          } catch (err) {
-            showToast('Import failed: invalid JSON file');
-          }
-        };
-        reader.readAsText(file);
-      }
-
-      // --- 11:00 PM IST PARA Digest ---
-      function generateDigestMarkdown() {
-        ensureDay(activeDate);
-        const tasks = state.days[activeDate].tasks;
-        const lines = [`# Daily Triage Digest — ${activeDate} (IST)`, ''];
-
-        PARA_CATEGORIES.forEach((cat) => {
-          const catTasks = tasks.filter((t) => t.para === cat);
-          lines.push(`## ${cat}`);
-          if (!catTasks.length) {
-            lines.push('- _No tasks logged_');
-          } else {
-            catTasks.forEach((t) => {
-              const box = t.done ? '[x]' : '[ ]';
-              const star = t.top ? ' ⭐' : '';
-              lines.push(`- ${box} ${t.title}${star}`);
-            });
-          }
-          lines.push('');
+      function parsePrefixInput(raw, fallbackPara = null) {
+        let text = String(raw || '')
+          .replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '')
+          .replace(/^\[[ xX]\]\s*/, '')
+          .replace(/^[☐☑✓✔]\s*/, '');
+        let top = false;
+        let para = fallbackPara;
+        const foundTags = [];
+        text = text.replace(/!top\b/gi, () => { top = true; return ''; });
+        text = text.replace(/#(yt|youtube|wp|wordpress|mba2027|mba|ops|personal)\b/gi, (_, tag) => {
+          const mapped = PARA_ALIASES[tag.toLowerCase()];
+          if (mapped) { para = mapped; foundTags.push(mapped); }
+          return '';
         });
+        const cleanTitle = text.replace(/[,;:\-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+        return { title: cleanTitle, top, para, hasParaTag: foundTags.length > 0 };
+      }
 
-        const pad = state.days[activeDate].scratchpad.trim();
-        if (pad) {
-          lines.push('## Daily Scratchpad');
-          lines.push(pad);
+      function updateLivePreview() {
+        const parsed = parsePrefixInput(el.captureInput.value, null);
+        const chips = [];
+        if (parsed.top) chips.push(`<span class="preview-chip top-chip">&#9733; Top 3</span>`);
+        if (parsed.hasParaTag && parsed.para) {
+          chips.push(`<span class="preview-chip" data-para="${parsed.para}">${parsed.para}</span>`);
+          el.capturePara.value = parsed.para;
         }
-        return lines.join('\n');
+        el.liveTagPreview.innerHTML = chips.join('');
+        el.liveTagPreview.classList.toggle('visible', chips.length > 0);
       }
 
-      // --- Alerts (7-day backup reminder & 11 PM IST digest) ---
-      function checkAlerts() {
-        const banner = document.getElementById('alertBanner');
-        const textEl = document.getElementById('alertBannerText');
-        const actionBtn = document.getElementById('bannerActionBtn');
-        const today = getTodayIST();
-        const nowIST = getISTNow();
-        const lastBackup = localStorage.getItem(BACKUP_KEY);
-
-        if (!lastBackup || diffDays(lastBackup, today) >= 7) {
-          textEl.textContent = lastBackup
-            ? `Last JSON sync was ${diffDays(lastBackup, today)} days ago (${lastBackup}). Link or sync your master JSON file.`
-            : 'Link a master JSON file on your D: drive so all task updates auto-sync to disk.';
-          actionBtn.textContent = masterFileHandle ? 'Sync Master JSON' : 'Link D: Master JSON';
-          actionBtn.onclick = () => linkOrSyncMasterJSON(false);
-          banner.classList.add('visible');
-          return;
-        }
-
-        if (nowIST.getHours() >= 23 && activeDate === today) {
-          textEl.textContent = 'It is past 11:00 PM IST. Review your PARA handoff digest for today.';
-          actionBtn.textContent = 'Open Digest';
-          actionBtn.onclick = () => {
-            document.getElementById('digestOutput').textContent = generateDigestMarkdown();
-            document.getElementById('digestDialog').showModal();
-          };
-          banner.classList.add('visible');
-          return;
-        }
-
-        banner.classList.remove('visible');
+      function getVisibleTasks(dayTasks) {
+        const q = searchQuery.trim().toLowerCase();
+        const qTagAlias = q.startsWith('#') ? PARA_ALIASES[q.slice(1)] : null;
+        let list = dayTasks.filter(t => {
+          if (activeParaFilter !== 'All' && t.para !== activeParaFilter) return false;
+          if (!q) return true;
+          if (qTagAlias) return t.para === qTagAlias;
+          return (t.title || '').toLowerCase().includes(q)
+            || (t.para || '').toLowerCase().includes(q)
+            || (PARA_SHORT_TAG[t.para] || '').toLowerCase().includes(q);
+        });
+        if (topFirstSort) list = [...list].sort((a, b) => Number(!!b.top) - Number(!!a.top));
+        return list;
       }
 
-      // --- Theme ---
-      function initTheme() {
-        const saved = localStorage.getItem(THEME_KEY) || 'dark';
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-
-      function toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme');
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem(THEME_KEY, next);
-      }
-
-      // --- Toast ---
-      function showToast(msg) {
-        const container = document.getElementById('toastContainer');
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = msg;
-        container.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }
-
-      // --- Render (DocumentFragment batched + live PARA pill counts + tag search) ---
       function render() {
-        ensureDay(activeDate);
-        document.getElementById('datePicker').value = activeDate;
+        const day = ensureDay(currentDate);
+        const tasks = day.tasks;
+        const today = getISTDateString();
 
-        const dayData = state.days[activeDate];
-        const dayTasks = dayData.tasks;
-        const doneCount = dayTasks.filter((t) => t.done).length;
-        const topTasks = dayTasks.filter((t) => t.top && !t.done);
-        const staleCount = dayTasks.filter(
-          (t) => !t.done && diffDays(t.originDate || activeDate, activeDate) >= 3
-        ).length;
+        el.datePicker.value = currentDate;
+        el.scratchpadInput.value = day.scratchpad;
+        el.sortToggleBtn.classList.toggle('toggle-active', topFirstSort);
+        el.searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
 
-        // KPIs
-        document.getElementById('kpiTotal').textContent = dayTasks.length;
-        document.getElementById('kpiDateLabel').textContent =
-          activeDate === getTodayIST() ? 'Today (IST)' : activeDate;
-        document.getElementById('kpiDone').textContent = doneCount;
-        const pct = dayTasks.length ? Math.round((doneCount / dayTasks.length) * 100) : 0;
-        document.getElementById('kpiRate').textContent = `${pct}% done`;
-        document.getElementById('kpiTop').textContent = `${topTasks.length} / 3`;
-        document.getElementById('kpiStale').textContent = staleCount;
+        const openTasks = tasks.filter(t => !t.done);
+        const doneTasks = tasks.filter(t => t.done);
+        const topTasks = tasks.filter(t => t.top);
+        const staleCount = openTasks.filter(t => t.originDate && t.originDate < currentDate).length;
+        const pct = tasks.length ? Math.round((doneTasks.length / tasks.length) * 100) : 0;
 
-        // Top 3 Slots
-        const top3Container = document.getElementById('top3Container');
-        document.getElementById('top3Counter').textContent = `${topTasks.length} / 3`;
-        const topFrag = document.createDocumentFragment();
+        el.kpiOpen.textContent = String(openTasks.length);
+        el.kpiStaleSub.textContent = `${staleCount} rolled over`;
+        el.kpiTop3.textContent = `${topTasks.length} / 3`;
+        el.kpiTop3Sub.textContent = topTasks.length >= 3 ? 'Focus locked' : `${3 - topTasks.length} slot(s) open`;
+        el.kpiDone.textContent = String(doneTasks.length);
+        el.kpiDoneSub.textContent = `${pct}% done today`;
+        el.top3CountBadge.textContent = `${topTasks.length} / 3`;
+
+        const lastBackup = localStorage.getItem(BACKUP_KEY);
+        if (lastBackup) el.kpiBackup.textContent = lastBackup.split(' ').slice(1).join(' ') || 'Saved';
+
+        el.top3List.innerHTML = '';
         for (let i = 0; i < 3; i++) {
           const slot = document.createElement('div');
           const task = topTasks[i];
+          slot.className = 'top3-slot' + (task ? ' filled' : '');
           if (task) {
-            slot.className = 'top3-slot filled';
-            const titleSpan = document.createElement('span');
-            titleSpan.textContent = `${i + 1}. ${task.title}`;
-            const unpinBtn = document.createElement('button');
-            unpinBtn.type = 'button';
-            unpinBtn.className = 'icon-btn';
-            unpinBtn.title = 'Remove from Top 3';
-            unpinBtn.textContent = '✕';
-            unpinBtn.onclick = () => toggleTaskTop(activeDate, task.id);
-            slot.append(titleSpan, unpinBtn);
+            const label = document.createElement('span');
+            label.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;' + (task.done ? ' text-decoration:line-through;' : '');
+            label.textContent = `${i + 1}. ${task.title}`;
+            const unstar = document.createElement('button');
+            unstar.className = 'icon-btn star-active';
+            unstar.textContent = '★'; unstar.title = 'Remove from Top 3';
+            unstar.dataset.action = 'star'; unstar.dataset.id = task.id;
+            slot.append(label, unstar);
           } else {
-            slot.className = 'top3-slot';
-            slot.textContent = `Slot ${i + 1} — Click ★ on any task or use !top`;
+            slot.textContent = `${i + 1}. Star a task to focus`;
           }
-          topFrag.appendChild(slot);
-        }
-        top3Container.replaceChildren(topFrag);
-
-        // Scratchpad sync
-        const scratchpadEl = document.getElementById('scratchpadInput');
-        if (document.activeElement !== scratchpadEl) {
-          scratchpadEl.value = dayData.scratchpad || '';
+          el.top3List.appendChild(slot);
         }
 
-        // Gather entries (supports #yt/#wp/#mba/#ops and !top in search too)
-        const rawQuery = searchQuery.trim().toLowerCase();
-        const parsedSearch = parseQuickEntry(rawQuery, null);
-        const textNeedle = parsedSearch.title;
-        const basePool = [];
+        const counts = { All: tasks.length };
+        for (const p of TASK_PARAS) counts[p] = 0;
+        for (const t of tasks) counts[t.para] = (counts[t.para] || 0) + 1;
 
-        const matchesSearchTask = (t) => {
-          if (parsedSearch.isTop && !t.top) return false;
-          if (parsedSearch.hasExplicitPara && t.para !== parsedSearch.para) return false;
-          if (!textNeedle) return true;
-          return t.title.toLowerCase().includes(textNeedle) || t.para.toLowerCase().includes(textNeedle);
-        };
-
-        if (rawQuery) {
-          Object.keys(state.days)
-            .sort()
-            .reverse()
-            .forEach((dKey) => {
-              (state.days[dKey].tasks || []).forEach((t) => {
-                if (matchesSearchTask(t)) {
-                  basePool.push({ dateKey: dKey, task: t, crossDate: dKey !== activeDate });
-                }
-              });
-            });
-        } else {
-          dayTasks.forEach((t) => {
-            basePool.push({ dateKey: activeDate, task: t, crossDate: false });
-          });
+        el.paraPills.innerHTML = '';
+        for (const p of PARAS) {
+          const btn = document.createElement('button');
+          btn.className = 'pill' + (activeParaFilter === p ? ' active' : '');
+          btn.dataset.paraFilter = p;
+          btn.textContent = `${p} (${counts[p] || 0})`;
+          el.paraPills.appendChild(btn);
         }
 
-        // Update PARA pill labels with live counts
-        const counts = { All: basePool.length };
-        PARA_CATEGORIES.forEach((c) => { counts[c] = 0; });
-        basePool.forEach(({ task }) => {
-          if (counts[task.para] !== undefined) counts[task.para]++;
-        });
-        document.querySelectorAll('#paraPills .pill').forEach((pill) => {
-          const f = pill.dataset.filter;
-          pill.textContent = `${f} (${counts[f] ?? 0})`;
-        });
-
-        const entries = basePool.filter(
-          ({ task }) => activeFilter === 'All' || task.para === activeFilter
-        );
-
-        const listEl = document.getElementById('taskList');
-        const listFrag = document.createDocumentFragment();
-
-        if (!entries.length) {
+        const visible = getVisibleTasks(tasks);
+        el.taskList.innerHTML = '';
+        if (!visible.length) {
           const empty = document.createElement('div');
           empty.className = 'empty-state';
-          empty.textContent = rawQuery
-            ? `No tasks matching "${searchQuery}" across stored IST dates.`
-            : 'No tasks in this view. Capture one on the left using !top, #yt, #wp, #mba, or #ops.';
-          listFrag.appendChild(empty);
-          listEl.replaceChildren(listFrag);
+          empty.textContent = tasks.length
+            ? 'No tasks match your current filter or search.'
+            : `No tasks captured for ${currentDate}. Press "n" to add one or "Paste from Keep".`;
+          el.taskList.appendChild(empty);
           return;
         }
 
-        entries.forEach(({ dateKey, task, crossDate }) => {
-          const ageDays = diffDays(task.originDate || dateKey, dateKey);
-          const isStale = !task.done && ageDays >= 3;
+        const dragEnabled = !topFirstSort && activeParaFilter === 'All' && !searchQuery.trim();
+        const frag = document.createDocumentFragment();
+
+        for (const t of visible) {
+          const isStale = !t.done && t.originDate && t.originDate < currentDate;
+          const staleDays = isStale ? daysBetween(t.originDate, today) : 0;
 
           const item = document.createElement('div');
-          item.className = 'task-item' + (task.done ? ' done' : '') + (isStale ? ' stale' : '');
-          item.dataset.id = task.id;
-          item.dataset.date = dateKey;
+          item.className = 'task-item' + (t.done ? ' done' : '') + (isStale ? ' stale' : '');
+          item.dataset.id = t.id; item.setAttribute('role', 'listitem');
+          if (dragEnabled) item.setAttribute('draggable', 'true');
 
           const left = document.createElement('div');
           left.className = 'task-left';
 
+          const handle = document.createElement('span');
+          handle.className = 'drag-handle' + (dragEnabled ? '' : ' disabled');
+          handle.title = dragEnabled ? 'Drag to reorder' : 'Clear filters/Top-First to reorder';
+          handle.textContent = '⋮⋮';
+
           const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.checked = task.done;
-          cb.dataset.action = 'toggle-done';
+          cb.type = 'checkbox'; cb.checked = !!t.done;
+          cb.dataset.action = 'toggle'; cb.dataset.id = t.id;
+          cb.setAttribute('aria-label', `Mark "${t.title}" complete`);
+          left.append(handle, cb);
 
-          const titleEl = document.createElement('span');
-          titleEl.className = 'task-title';
-          titleEl.textContent = task.title;
-          titleEl.title = 'Click to rename task (supports !top, #yt, #wp, #mba, #ops)';
-          titleEl.dataset.action = 'rename';
-
-          left.append(cb, titleEl);
+          if (editingTaskId === t.id) {
+            const input = document.createElement('input');
+            input.type = 'text'; input.className = 'task-rename-input';
+            input.value = t.title; input.dataset.id = t.id;
+            left.appendChild(input);
+            setTimeout(() => { input.focus(); input.select(); }, 0);
+          } else {
+            const title = document.createElement('span');
+            title.className = 'task-title'; title.textContent = t.title;
+            title.title = 'Double-click to rename (supports !top and #tags)';
+            title.dataset.action = 'rename-start'; title.dataset.id = t.id;
+            left.appendChild(title);
+          }
 
           const meta = document.createElement('div');
           meta.className = 'task-meta';
-
-          if (crossDate) {
-            const dTag = document.createElement('span');
-            dTag.className = 'date-tag';
-            dTag.textContent = dateKey;
-            meta.appendChild(dTag);
-          }
-
           if (isStale) {
-            const sTag = document.createElement('span');
-            sTag.className = 'stale-tag';
-            sTag.textContent = `${ageDays}d stale`;
-            meta.appendChild(sTag);
+            const st = document.createElement('span');
+            st.className = 'stale-tag'; st.textContent = `+${staleDays}d`;
+            st.title = `Rolled over from ${t.originDate}`;
+            meta.appendChild(st);
           }
 
-          const paraBadge = document.createElement('span');
-          paraBadge.className = 'para-badge';
-          paraBadge.dataset.para = task.para;
-          paraBadge.dataset.action = 'cycle-para';
-          paraBadge.textContent = task.para;
-          paraBadge.title = 'Click to cycle PARA bucket';
+          const badge = document.createElement('span');
+          badge.className = 'para-badge'; badge.dataset.para = t.para || 'Personal / Ops';
+          badge.dataset.action = 'cycle-para'; badge.dataset.id = t.id;
+          badge.textContent = t.para || 'Personal / Ops'; badge.title = 'Click to cycle category';
 
-          const starBtn = document.createElement('button');
-          starBtn.type = 'button';
-          starBtn.className = 'icon-btn' + (task.top ? ' star-active' : '');
-          starBtn.dataset.action = 'toggle-top';
-          starBtn.textContent = task.top ? '★' : '☆';
-          starBtn.title = task.top ? 'Remove from Top 3' : 'Pin to Top 3 Focus';
+          const star = document.createElement('button');
+          star.className = 'icon-btn' + (t.top ? ' star-active' : '');
+          star.dataset.action = 'star'; star.dataset.id = t.id;
+          star.title = t.top ? 'Remove from Top 3' : 'Pin to Top 3';
+          star.textContent = t.top ? '★' : '☆';
 
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'icon-btn';
-          delBtn.dataset.action = 'delete';
-          delBtn.textContent = '✕';
-          delBtn.title = 'Delete task';
+          const del = document.createElement('button');
+          del.className = 'icon-btn danger-btn'; del.dataset.action = 'delete'; del.dataset.id = t.id;
+          del.title = 'Delete task'; del.textContent = '×';
 
-          meta.append(paraBadge, starBtn, delBtn);
+          meta.append(badge, star, del);
           item.append(left, meta);
-          listFrag.appendChild(item);
-        });
-
-        listEl.replaceChildren(listFrag);
+          frag.appendChild(item);
+        }
+        el.taskList.appendChild(frag);
       }
 
-      // --- Clock Ticker ---
-      function startISTClock() {
-        const update = () => {
-          const ist = getISTNow();
-          const hh = String(ist.getHours()).padStart(2, '0');
-          const mm = String(ist.getMinutes()).padStart(2, '0');
-          const ss = String(ist.getSeconds()).padStart(2, '0');
-          document.getElementById('istClock').textContent = `${formatISTDateKey(ist)} ${hh}:${mm}:${ss} IST`;
-        };
-        update();
-        setInterval(update, 1000);
+      // === 7:30 PM Digest (Second Brain Table Format) ===
+      function buildDigestText() {
+        const day = ensureDay(currentDate);
+        const nowIST = getISTNow().toTimeString().slice(0, 5) + ' IST';
+        const lines = [
+          `# Daily Triage Digest — ${currentDate} (7:30 PM IST)`,
+          '',
+          `**Synced:** ${currentDate} ${nowIST}`,
+          '',
+          '| Category | Status | Task | Origin |',
+          '| :--- | :--- | :--- | :--- |'
+        ];
+        if (day.tasks.length) {
+          for (const t of day.tasks) {
+            const status = t.done ? 'PASS' : (t.top ? 'TOP 3' : 'Pending');
+            const origin = t.originDate || currentDate;
+            const title = (t.title || '').replace(/\|/g, '/');
+            lines.push(`| ${t.para} | ${status} | ${title} | ${origin} |`);
+          }
+        } else {
+          lines.push(`| — | — | No tasks recorded for ${currentDate} | — |`);
+        }
+        if (day.scratchpad.trim()) lines.push('', '## Scratchpad', day.scratchpad.trim());
+        return lines.join('\n');
       }
 
-      // --- Event Wiring ---
-      document.addEventListener('DOMContentLoaded', async () => {
-        initTheme();
-        loadState();
-        startISTClock();
+      async function copyTextToClipboard(text) {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); ta.remove(); return ok;
+        }
+      }
 
-        masterFileHandle = await loadMasterHandle();
-        await updateSyncButtonUI();
-        checkAlerts();
-        render();
+      async function copyForGoogleKeep() {
+        const day = ensureDay(currentDate);
+        const open = day.tasks.filter(t => !t.done);
+        if (!open.length) { showToast(`No open tasks to copy for ${currentDate}`); return; }
+        const sorted = [...open].sort((a, b) => Number(!!b.top) - Number(!!a.top));
+        const lines = sorted.map(t => `- [ ] ${t.top ? '!top ' : ''}${PARA_SHORT_TAG[t.para] || '#ops'} ${t.title}`);
+        await copyTextToClipboard(`Daily Triage (${currentDate})\n` + lines.join('\n'));
+        showToast(`Copied ${open.length} open task(s) for Google Keep`);
+        window.open('https://keep.google.com/', '_blank', 'noopener');
+      }
 
-        // Delegated Task List Events
-        const taskListEl = document.getElementById('taskList');
-        taskListEl.addEventListener('change', (e) => {
-          if (e.target.dataset.action !== 'toggle-done') return;
-          const row = e.target.closest('.task-item');
-          if (row) toggleTaskDone(row.dataset.date, row.dataset.id);
-        });
+      function importFromGoogleKeep() {
+        const rawLines = (el.keepImportText.value || '').split(/\r?\n/);
+        const day = ensureDay(currentDate);
+        const existingTitles = new Set(day.tasks.map(t => (t.title || '').toLowerCase().trim()));
+        const toAdd = [];
+        for (const line of rawLines) {
+          const parsed = parsePrefixInput(line, 'Personal / Ops');
+          if (!parsed.title) continue;
+          const norm = parsed.title.toLowerCase();
+          if (existingTitles.has(norm)) continue;
+          existingTitles.add(norm);
+          toAdd.push({
+            id: genId(),
+            title: parsed.title,
+            para: parsed.para || 'Personal / Ops',
+            top: parsed.top && day.tasks.filter(t => t.top).length + toAdd.filter(x => x.top).length < 3,
+            done: false,
+            originDate: currentDate,
+            createdAt: Date.now()
+          });
+        }
+        if (!toAdd.length) { showToast('No new tasks found (empty or duplicates)'); el.keepImportDialog.close(); return; }
+        pushHistory(); day.tasks.push(...toAdd); saveState();
+        el.keepImportDialog.close(); render();
+        showToast(`Imported ${toAdd.length} task(s) from Google Keep`);
+      }
 
-        taskListEl.addEventListener('click', (e) => {
-          const target = e.target.closest('[data-action]');
-          if (!target) return;
-          const row = target.closest('.task-item');
-          if (!row) return;
-          const { id, date } = row.dataset;
-          const action = target.dataset.action;
+      function tickClock() {
+        const ist = getISTNow();
+        el.istClock.textContent = `${String(ist.getHours()).padStart(2, '0')}:${String(ist.getMinutes()).padStart(2, '0')} IST`;
+        const totalMins = ist.getHours() * 60 + ist.getMinutes();
+        const dismissKey = 'dismissed_1930_' + getISTDateString();
+        if (totalMins >= 19 * 60 + 30 && !sessionStorage.getItem(dismissKey)) {
+          el.alertBannerText.textContent = 'It is past 7:30 PM IST — ready to copy your daily digest?';
+          el.bannerActionBtn.textContent = 'Open Digest';
+          el.bannerActionBtn.onclick = () => { el.digestContent.textContent = buildDigestText(); el.digestDialog.showModal(); };
+          el.bannerDismissBtn.onclick = () => { sessionStorage.setItem(dismissKey, '1'); el.alertBanner.classList.remove('visible'); };
+          el.alertBanner.classList.add('visible');
+        }
+      }
 
-          if (action === 'cycle-para') cycleTaskPara(date, id);
-          else if (action === 'toggle-top') toggleTaskTop(date, id);
-          else if (action === 'delete') deleteTask(date, id);
-          else if (action === 'rename') {
-            const task = (state.days[date]?.tasks || []).find((t) => t.id === id);
-            if (!task) return;
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.className = 'task-rename-input';
-            input.value = task.title;
-            let committed = false;
-            const commit = () => {
-              if (committed) return;
-              committed = true;
-              renameTask(date, id, input.value);
-            };
-            input.onblur = commit;
-            input.onkeydown = (ev) => {
-              if (ev.key === 'Enter') {
-                ev.preventDefault();
-                commit();
-              } else if (ev.key === 'Escape') {
-                committed = true;
-                render();
-              }
-            };
-            target.replaceWith(input);
-            input.focus();
-            input.select();
+      function bindEvents() {
+        el.prevDayBtn.addEventListener('click', () => { currentDate = shiftDateString(currentDate, -1); render(); });
+        el.nextDayBtn.addEventListener('click', () => { currentDate = shiftDateString(currentDate, 1); render(); });
+        el.todayBtn.addEventListener('click', () => { currentDate = getISTDateString(); render(); });
+        el.datePicker.addEventListener('change', (e) => { if (e.target.value) { currentDate = e.target.value; render(); } });
+
+        el.undoBtn.addEventListener('click', performUndo);
+        el.redoBtn.addEventListener('click', performRedo);
+        el.themeBtn.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+        el.digestBtn.addEventListener('click', () => { el.digestContent.textContent = buildDigestText(); el.digestDialog.showModal(); });
+        el.digestCloseBtn.addEventListener('click', () => el.digestDialog.close());
+        el.digestCopyBtn.addEventListener('click', async () => { await copyTextToClipboard(el.digestContent.textContent); showToast('7:30 PM Digest copied'); });
+
+        el.copyKeepBtn.addEventListener('click', copyForGoogleKeep);
+        el.pasteKeepBtn.addEventListener('click', () => { el.keepImportText.value = ''; el.keepImportDialog.showModal(); el.keepImportText.focus(); });
+        el.keepImportCloseBtn.addEventListener('click', () => el.keepImportDialog.close());
+        el.keepImportCancelBtn.addEventListener('click', () => el.keepImportDialog.close());
+        el.keepImportConfirmBtn.addEventListener('click', importFromGoogleKeep);
+
+        el.exportBtn.addEventListener('click', async (e) => {
+          if (e.shiftKey || !masterFileHandle) { await pickAndLinkMasterJson(); return; }
+          if (masterFileNeedsAuth) {
+            try {
+              const perm = await masterFileHandle.requestPermission({ mode: 'readwrite' });
+              if (perm === 'granted') { await writeMasterJsonToHandle(masterFileHandle); showToast(`Reconnected & synced ${masterFileHandle.name}`); }
+            } catch { await pickAndLinkMasterJson(); }
+          } else {
+            try { await writeMasterJsonToHandle(masterFileHandle); showToast(`Synced ${masterFileHandle.name}`); }
+            catch { masterFileNeedsAuth = true; updateSyncButtonUI(); }
           }
         });
 
-        // Quick Capture Live Tag Detection & Submit
-        const taskInputEl = document.getElementById('taskInput');
-        const paraSelectEl = document.getElementById('paraSelect');
-
-        taskInputEl.addEventListener('input', updateLiveCapturePreview);
-        paraSelectEl.addEventListener('change', () => {
-          userManuallyChangedPara = true;
-          updateLiveCapturePreview();
+        el.importBtn.addEventListener('click', () => el.importFileInput.click());
+        el.importFileInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || typeof parsed !== 'object' || !parsed.days) throw new Error('Invalid');
+              pushHistory(); state = parsed; saveState(); render(); showToast('Imported master JSON');
+            } catch { showToast('Invalid JSON file'); }
+          };
+          reader.readAsText(file); e.target.value = '';
         });
 
-        document.getElementById('captureForm').addEventListener('submit', (e) => {
+        el.pruneBtn.addEventListener('click', () => {
+          const cutoff = shiftDateString(getISTDateString(), -90);
+          const oldKeys = Object.keys(state.days).filter(d => d < cutoff);
+          if (!oldKeys.length) { showToast('No days older than 90 days'); return; }
+          if (!confirm(`Delete ${oldKeys.length} day(s) older than ${cutoff}?`)) return;
+          pushHistory(); for (const k of oldKeys) delete state.days[k]; saveState(); render();
+          showToast(`Pruned ${oldKeys.length} old day(s)`);
+        });
+
+        el.captureInput.addEventListener('input', updateLivePreview);
+        el.captureForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          addTask(taskInputEl.value, paraSelectEl.value);
-          taskInputEl.value = '';
-          userManuallyChangedPara = false;
-          updateLiveCapturePreview();
-          taskInputEl.focus();
+          const parsed = parsePrefixInput(el.captureInput.value, el.capturePara.value);
+          if (!parsed.title) return;
+          const day = ensureDay(currentDate);
+          const topCount = day.tasks.filter(t => t.top).length;
+          if (parsed.top && topCount >= 3) showToast('Top 3 is already full — added without star');
+          pushHistory();
+          day.tasks.push({
+            id: genId(), title: parsed.title, para: parsed.para || el.capturePara.value,
+            top: parsed.top && topCount < 3, done: false, originDate: currentDate, createdAt: Date.now()
+          });
+          el.captureInput.value = ''; updateLivePreview(); saveState(); render();
         });
 
-        // Date Navigation
-        const datePicker = document.getElementById('datePicker');
-        datePicker.addEventListener('change', (e) => {
-          if (e.target.value) {
-            activeDate = e.target.value;
-            render();
-            checkAlerts();
+        const flushScratchpad = () => {
+          clearTimeout(scratchDebounce);
+          const day = ensureDay(currentDate);
+          if (day.scratchpad !== el.scratchpadInput.value) { day.scratchpad = el.scratchpadInput.value; saveState(); }
+        };
+        el.scratchpadInput.addEventListener('input', () => { clearTimeout(scratchDebounce); scratchDebounce = setTimeout(flushScratchpad, 250); });
+        el.scratchpadInput.addEventListener('blur', flushScratchpad);
+        el.toggleScratchpadBtn.addEventListener('click', () => {
+          const collapsed = el.scratchpadBody.classList.toggle('collapsed');
+          el.toggleScratchpadBtn.textContent = collapsed ? 'Show' : 'Hide';
+        });
+
+        el.paraPills.addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-para-filter]');
+          if (pill) { activeParaFilter = pill.dataset.paraFilter; render(); }
+        });
+
+        const flushSearch = () => { clearTimeout(searchDebounce); searchQuery = el.searchInput.value; render(); };
+        el.searchInput.addEventListener('input', () => {
+          el.searchClearBtn.classList.toggle('visible', el.searchInput.value.length > 0);
+          clearTimeout(searchDebounce); searchDebounce = setTimeout(flushSearch, 250);
+        });
+        el.searchInput.addEventListener('blur', flushSearch);
+        el.searchClearBtn.addEventListener('click', () => { el.searchInput.value = ''; searchQuery = ''; render(); el.searchInput.focus(); });
+
+        el.sortToggleBtn.addEventListener('click', () => {
+          topFirstSort = !topFirstSort;
+          localStorage.setItem(SORT_KEY, topFirstSort ? 'top_first' : 'manual');
+          render();
+        });
+
+        el.clearDoneBtn.addEventListener('click', () => {
+          const day = ensureDay(currentDate);
+          const doneCount = day.tasks.filter(t => t.done).length;
+          if (!doneCount) { showToast('No completed tasks to clear'); return; }
+          pushHistory(); day.tasks = day.tasks.filter(t => !t.done); saveState(); render();
+          showToast(`Cleared ${doneCount} completed task(s)`);
+        });
+
+        const handleTaskAction = (action, id) => {
+          const day = ensureDay(currentDate);
+          const idx = day.tasks.findIndex(t => t.id === id);
+          if (idx === -1) return;
+          const task = day.tasks[idx];
+          if (action === 'toggle') { pushHistory(); task.done = !task.done; saveState(); render(); }
+          else if (action === 'star') {
+            if (!task.top && day.tasks.filter(t => t.top).length >= 3) { showToast('Top 3 Focus is full — unstar one first'); return; }
+            pushHistory(); task.top = !task.top; saveState(); render();
+          } else if (action === 'cycle-para') {
+            pushHistory(); task.para = TASK_PARAS[(TASK_PARAS.indexOf(task.para) + 1) % TASK_PARAS.length]; saveState(); render();
+          } else if (action === 'delete') { pushHistory(); day.tasks.splice(idx, 1); saveState(); render(); }
+        };
+
+        el.top3List.addEventListener('click', (e) => { const btn = e.target.closest('[data-action="star"]'); if (btn) handleTaskAction('star', btn.dataset.id); });
+        el.taskList.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-action]');
+          if (!target || target.dataset.action === 'rename-start') return;
+          handleTaskAction(target.dataset.action, target.dataset.id);
+        });
+        el.taskList.addEventListener('dblclick', (e) => {
+          const title = e.target.closest('[data-action="rename-start"]');
+          if (title) { editingTaskId = title.dataset.id; render(); }
+        });
+
+        const commitRename = (input) => {
+          if (!editingTaskId) return;
+          const day = ensureDay(currentDate);
+          const task = day.tasks.find(t => t.id === editingTaskId);
+          editingTaskId = null;
+          if (!task) { render(); return; }
+          const parsed = parsePrefixInput(input.value, task.para);
+          if (parsed.title) {
+            pushHistory(); task.title = parsed.title;
+            if (parsed.hasParaTag && parsed.para) task.para = parsed.para;
+            if (parsed.top && !task.top && day.tasks.filter(t => t.top).length < 3) task.top = true;
+            saveState();
           }
-        });
-        document.getElementById('prevDayBtn').onclick = () => {
-          activeDate = addDays(activeDate, -1);
           render();
-          checkAlerts();
-        };
-        document.getElementById('nextDayBtn').onclick = () => {
-          activeDate = addDays(activeDate, 1);
-          render();
-          checkAlerts();
-        };
-        document.getElementById('todayBtn').onclick = () => {
-          activeDate = getTodayIST();
-          render();
-          checkAlerts();
         };
 
-        // Keyboard Shortcuts (Ctrl+Z/Y, / for Search, n for Quick Capture)
-        document.getElementById('undoBtn').onclick = undo;
-        document.getElementById('redoBtn').onclick = redo;
+        el.taskList.addEventListener('keydown', (e) => {
+          if (!e.target.classList.contains('task-rename-input')) return;
+          if (e.key === 'Enter') { e.preventDefault(); commitRename(e.target); }
+          if (e.key === 'Escape') { editingTaskId = null; render(); }
+        });
+        el.taskList.addEventListener('focusout', (e) => { if (e.target.classList.contains('task-rename-input')) commitRename(e.target); });
+
+        el.taskList.addEventListener('dragstart', (e) => {
+          const item = e.target.closest('.task-item[draggable="true"]');
+          if (!item) return;
+          draggingTaskId = item.dataset.id; item.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+        });
+        el.taskList.addEventListener('dragover', (e) => {
+          if (!draggingTaskId) return;
+          const item = e.target.closest('.task-item[draggable="true"]');
+          if (!item || item.dataset.id === draggingTaskId) return;
+          e.preventDefault();
+          el.taskList.querySelectorAll('.drop-above,.drop-below').forEach(n => n.classList.remove('drop-above', 'drop-below'));
+          const rect = item.getBoundingClientRect();
+          item.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drop-above' : 'drop-below');
+        });
+        el.taskList.addEventListener('drop', (e) => {
+          if (!draggingTaskId) return;
+          const item = e.target.closest('.task-item[draggable="true"]');
+          if (!item || item.dataset.id === draggingTaskId) return;
+          e.preventDefault();
+          const day = ensureDay(currentDate);
+          const fromIdx = day.tasks.findIndex(t => t.id === draggingTaskId);
+          let toIdx = day.tasks.findIndex(t => t.id === item.dataset.id);
+          if (fromIdx === -1 || toIdx === -1) return;
+          const rect = item.getBoundingClientRect();
+          const insertAfter = e.clientY >= rect.top + rect.height / 2;
+          pushHistory();
+          const [moved] = day.tasks.splice(fromIdx, 1);
+          toIdx = day.tasks.findIndex(t => t.id === item.dataset.id);
+          day.tasks.splice(insertAfter ? toIdx + 1 : toIdx, 0, moved);
+          saveState(); render();
+        });
+        el.taskList.addEventListener('dragend', () => {
+          draggingTaskId = null;
+          el.taskList.querySelectorAll('.dragging,.drop-above,.drop-below').forEach(n => n.classList.remove('dragging', 'drop-above', 'drop-below'));
+        });
+
         document.addEventListener('keydown', (e) => {
-          const tag = document.activeElement?.tagName;
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-            e.preventDefault();
-            e.shiftKey ? redo() : undo();
-          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-            e.preventDefault();
-            redo();
-          } else if (e.key === '/') {
-            e.preventDefault();
-            document.getElementById('searchInput').focus();
-          } else if (e.key.toLowerCase() === 'n') {
-            e.preventDefault();
-            taskInputEl.focus();
-          }
+          const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !inField) { e.preventDefault(); performUndo(); return; }
+          if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !inField) { e.preventDefault(); performRedo(); return; }
+          if (inField) return;
+          if (e.key === '/') { e.preventDefault(); el.searchInput.focus(); }
+          else if (e.key.toLowerCase() === 'n') { e.preventDefault(); el.captureInput.focus(); }
         });
 
-        // PARA Filter Pills
-        document.getElementById('paraPills').addEventListener('click', (e) => {
-          const btn = e.target.closest('.pill');
-          if (!btn) return;
-          document.querySelectorAll('#paraPills .pill').forEach((p) => p.classList.remove('active'));
-          btn.classList.add('active');
-          activeFilter = btn.dataset.filter;
-          render();
-        });
-
-        // 250 ms Debounced Search Input + Clear Button
-        const searchEl = document.getElementById('searchInput');
-        const clearSearchBtn = document.getElementById('clearSearchBtn');
-        const debouncedSearch = debounce((val) => {
-          searchQuery = val;
-          render();
-        }, 250);
-
-        searchEl.addEventListener('input', (e) => {
-          clearSearchBtn.classList.toggle('visible', e.target.value.length > 0);
-          debouncedSearch(e.target.value);
-        });
-        searchEl.addEventListener('blur', () => debouncedSearch.flush());
-        clearSearchBtn.onclick = () => {
-          searchEl.value = '';
-          searchQuery = '';
-          clearSearchBtn.classList.remove('visible');
-          render();
-          searchEl.focus();
-        };
-
-        // 250 ms Debounced Scratchpad Persistence + Flush Guard
-        const scratchpadEl = document.getElementById('scratchpadInput');
-        const debouncedScratchpadSave = debounce((val) => {
-          ensureDay(activeDate);
-          state.days[activeDate].scratchpad = val;
-          saveState();
-        }, 250);
-        scratchpadEl.addEventListener('input', (e) => debouncedScratchpadSave(e.target.value));
-        scratchpadEl.addEventListener('blur', () => debouncedScratchpadSave.flush());
-        window.addEventListener('beforeunload', () => {
-          debouncedScratchpadSave.flush();
-          debouncedDiskSync.flush();
-        });
-
-        // Cross-Tab localStorage Sync
         window.addEventListener('storage', (e) => {
-          if (e.key === STORAGE_KEY) {
-            state.days = parseStoredDays();
-            ensureDay(activeDate);
-            render();
-          } else if (e.key === THEME_KEY) {
-            initTheme();
-          }
+          if (e.key === STORAGE_KEY) { loadState(); render(); }
+          if (e.key === THEME_KEY) applyTheme(e.newValue);
         });
+        window.addEventListener('beforeunload', () => { flushScratchpad(); flushSearch(); });
+      }
 
-        // Collapsible Scratchpad
-        const togglePadBtn = document.getElementById('toggleScratchpadBtn');
-        const padBody = document.getElementById('scratchpadBody');
-        togglePadBtn.onclick = () => {
-          const collapsed = padBody.classList.toggle('collapsed');
-          togglePadBtn.textContent = collapsed ? 'Expand' : 'Collapse';
-        };
-
-        // Clear Completed, Prune, Theme, Master JSON Link/Sync, Import
-        document.getElementById('clearCompletedBtn').onclick = clearCompleted;
-        document.getElementById('pruneBtn').onclick = pruneOldDays;
-        document.getElementById('themeBtn').onclick = toggleTheme;
-        document.getElementById('exportBtn').onclick = (e) => linkOrSyncMasterJSON(e.shiftKey);
-
-        const importInput = document.getElementById('importFileInput');
-        document.getElementById('importBtn').onclick = () => importInput.click();
-        importInput.onchange = (e) => {
-          if (e.target.files[0]) {
-            importJSON(e.target.files[0]);
-            e.target.value = '';
-          }
-        };
-
-        // Digest Modal & Banner
-        const digestDialog = document.getElementById('digestDialog');
-        document.getElementById('digestBtn').onclick = () => {
-          document.getElementById('digestOutput').textContent = generateDigestMarkdown();
-          digestDialog.showModal();
-        };
-        document.getElementById('closeDigestBtn').onclick = () => digestDialog.close();
-        document.getElementById('copyDigestBtn').onclick = async () => {
-          const text = document.getElementById('digestOutput').textContent;
-          await navigator.clipboard.writeText(text);
-          showToast('PARA digest copied to clipboard');
-        };
-        document.getElementById('bannerDismissBtn').onclick = () => {
-          document.getElementById('alertBanner').classList.remove('visible');
-        };
-      });
+      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+      loadState();
+      runRolloverIfNeeded();
+      bindEvents();
+      render();
+      tickClock();
+      setInterval(tickClock, 30000);
+      initMasterFileHandle();
     })();
   </script>
 </body>
