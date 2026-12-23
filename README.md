@@ -1,3 +1,5 @@
+[README.md](https://github.com/user-attachments/files/36760172/README.md)
+
 <div align="center">
 
 # 📋 Daily Triage — Personal Task & Digest Hub
@@ -52,3 +54,42 @@ flowchart LR
     MD --> PS
     PS -->|"rclone sync / copy"| GDRIVE
     UI -.->|"Manual git push main"| GH
+```
+
+---
+
+## ⏰ Automation Quick Reference
+
+| Component | Path / Name | Schedule / Behavior |
+| :--- | :--- | :--- |
+| **Scheduled Task** | `DailyTriage_730PM_Sync` | Daily at **7:30 PM IST** (power & catch-up enabled) |
+| **Sync Script** | `Sync-DailyTriage.ps1` | Syncs `daily-triage-master.json` and daily `.md` digest to Google Drive |
+| **Cloud Destination** | `gdrive:Second Brain/DailyTriage` | Stores master JSON and dated digest snapshots |
+| **Live URL** | `https://designzkreativ.github.io/daily-triage/` | Served directly from `main` branch via GitHub Pages |
+
+---
+
+## 🌐 Usage Guide
+
+1. **Open the App:** Visit `https://designzkreativ.github.io/daily-triage/` or open the local `index.html` in `D:\Projects\DailyTriage\`.
+2. **Triage & Update:** Add, prioritize, and complete daily items directly in the browser.
+3. **Export Master JSON:** Save updates back to `daily-triage-master.json` on the `D:` drive (replaces the same file each time).
+4. **Automatic Cloud Backup:** At **7:30 PM IST**, `DailyTriage_730PM_Sync` pushes the updated JSON and digest to `gdrive:Second Brain/DailyTriage`.
+5. **Deploy App Changes:** Run `git push origin main` from `D:\Projects\DailyTriage\` when updating `index.html` or `README.md`.
+
+---
+
+## 🔒 Security & Privacy
+
+> **Zero Personal Data on GitHub:** `.gitignore` excludes all local sync scripts, master JSON files, and daily Markdown digests.
+
+- **Never commit** `daily-triage-master.json`, `daily-triage-digest-*.md`, or local sync logs.
+- Only static application files (`index.html`, `README.md`, `.gitignore`) are tracked in Git.
+
+---
+
+<div align="center">
+
+**Maintained for Windows 11 · Automated Daily Schedule: Every Day @ 7:30 PM IST**
+
+</div>
