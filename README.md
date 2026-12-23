@@ -1,32 +1,54 @@
-# Daily Triage
+<div align="center">
 
-A lightweight, local-first daily capture and task triage web app built with zero external dependencies. Designed for IST datewise planning, Top-3 priority enforcement, automatic rollover tracking, and 11:00 PM PARA handoff digests.
+# 📋 Daily Triage — Personal Task & Digest Hub
 
-**Live App:** [https://designzkreativ.github.io/daily-triage/](https://designzkreativ.github.io/daily-triage/)
+**A zero-dependency single-file web app for daily task triage, backed by a single rolling JSON master file and automated 7:30 PM IST Google Drive sync.**
 
----
+![Platform](https://img.shields.io/badge/Platform-Windows%2011-0078D6?style=for-the-badge&logo=windows11&logoColor=white)
+![Web App](https://img.shields.io/badge/App-Single--File%20HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![Sync](https://img.shields.io/badge/Cloud%20Sync-rclone%20%2B%20Task%20Scheduler-F5A623?style=for-the-badge&logo=googledrive&logoColor=white)
+![Hosting](https://img.shields.io/badge/Hosted-GitHub%20Pages-222222?style=for-the-badge&logo=github&logoColor=white)
+![License](https://img.shields.io/badge/Repo-Code%20%26%20Docs%20Only-6E7681?style=for-the-badge&logo=github&logoColor=white)
 
-## Key Features
+[Features](#-key-features) • [Architecture](#-architecture--sync-flow) • [Automation Schedule](#-automation-quick-reference) • [Usage Guide](#-usage-guide) • [Security](#-security--privacy)
 
-- **Top-3 Daily Priority Cap:** Enforces focus by limiting active daily priorities to three high-leverage items.
-- **PARA Category Routing:** Routes tasks directly into `Capture Inbox`, `Quick Batch (<10m)`, `YouTube`, `WordPress`, `MBA 2027`, and `Personal/Errands`.
-- **IST Datewise Logs & Automatic Rollover:** Tracks tasks by Indian Standard Time (`Asia/Kolkata`), rolls over unfinished items automatically, and highlights stale tasks carried forward for 3+ days.
-- **Cross-Date Search & Date Switcher:** Inspect past logs or search across historical entries directly in the browser.
-- **Local-First Backup & Portability:** Stores state in `localStorage` with one-click JSON export/import and a 7-day backup reminder badge—no cloud account or database required.
-- **11:00 PM IST Digest Export:** Formats active and completed items into a structured daily digest ready for Second Brain synchronization.
-
----
-
-## Architecture & Principles
-
-- **Zero Dependencies:** Pure semantic HTML5, modern CSS, and vanilla ES6+ JavaScript (`index.html` / static assets). No build step, bundler, or third-party runtime.
-- **Offline-Ready:** Runs directly in any modern desktop or mobile browser and hosts cleanly on GitHub Pages.
-- **Data Ownership:** All task data remains in local browser storage unless explicitly exported via JSON.
+</div>
 
 ---
 
-## Local Usage
+## ✨ Key Features
 
-1. Clone or download this repository:
-   ```bash
-   git clone [https://github.com/designzkreativ/daily-triage.git](https://github.com/designzkreativ/daily-triage.git)
+| Module | What It Does |
+| :--- | :--- |
+| **🖥️ Zero-Dependency Web App (`index.html`)** | Plain HTML5/CSS/vanilla JS hosted live at `designzkreativ.github.io/daily-triage/` with no build step, npm, or external frameworks. |
+| **📄 Single Rolling Master JSON** | Exports and updates a single `daily-triage-master.json` file on the `D:` drive rather than cluttering storage with multiple dated JSON files. |
+| **📝 Daily Markdown Digests** | Generates dated digest snapshots (`daily-triage-digest-YYYY-MM-DD.md`) alongside the master JSON for quick review. |
+| **☁️ Automated Google Drive Sync** | `Sync-DailyTriage.ps1` pushes the master JSON and daily digest to `gdrive:Second Brain/DailyTriage` via `rclone`. |
+| **⏰ Unattended Task Scheduler Run** | `DailyTriage_730PM_Sync` runs daily at 7:30 PM IST with power and catch-up settings enabled so missed runs complete when the PC wakes. |
+
+---
+
+## 🏗️ Architecture & Sync Flow
+
+```mermaid
+flowchart LR
+    subgraph Local["💻 Windows 11 (D:\\Projects\\DailyTriage\\)"]
+        direction TB
+        UI["🌐 index.html\n(Daily Triage App)"]
+        JSON[("📄 daily-triage-master.json\n(Single Rolling File)")]
+        MD["📝 daily-triage-digest-YYYY-MM-DD.md\n(Daily Digest)"]
+        PS["⚡ Sync-DailyTriage.ps1\n(Task Scheduler Trigger)"]
+    end
+
+    subgraph Cloud["☁️ Google Drive (rclone)"]
+        GDRIVE["📂 gdrive:Second Brain/DailyTriage"]
+    end
+
+    GH["🐙 GitHub Pages\ndesignzkreativ/daily-triage\n(Code & Docs Only)"]
+
+    UI --> JSON
+    UI --> MD
+    JSON --> PS
+    MD --> PS
+    PS -->|"rclone sync / copy"| GDRIVE
+    UI -.->|"Manual git push main"| GH
