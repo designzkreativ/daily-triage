@@ -1,5 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36760172/README.md)
-
 <div align="center">
 
 # 📋 Daily Triage — Personal Task & Digest Hub
